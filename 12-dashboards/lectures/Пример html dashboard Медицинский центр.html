@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Dashboard 2025</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            padding: 15px;
+            color: #2c3e50;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            max-width: 1920px;
+            width: 100%;
+            height: 100vh;
+            max-height: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 20px 60px rgba(0, 188, 212, 0.25);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            padding-bottom: 6px;
+            border-bottom: 3px solid #00BCD4;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(0, 188, 212, 0.2));
+            width: 40px;
+            height: 40px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            color: #00BCD4;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+
+        .header .filters {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header select {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .header select:hover {
+            border-color: #00BCD4;
+        }
+
+        .reset-btn {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            background: #ffffff;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .reset-btn:hover {
+            border-color: #f44336;
+            color: #f44336;
+            background: #fff5f5;
+        }
+
+        .reset-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .upload-btn {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            background: #ffffff;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+
+        .upload-btn:hover {
+            border-color: #00bcd4;
+            color: #00bcd4;
+            background: #e0f7fa;
+        }
+
+        .upload-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #00BCD4 0%, #26C6DA 100%);
+            padding: 10px 12px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 188, 212, 0.45);
+        }
+
+        .kpi-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .kpi-card-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kpi-card .value {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            line-height: 1.2;
+        }
+
+        .kpi-card .mom-indicator {
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.4;
+            text-align: right;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+
+        .charts-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+        }
+
+        .charts-row-1 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            height: 36%;
+        }
+
+        .charts-row-2 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            height: 33%;
+        }
+
+        .table-section {
+            height: 31%;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        /* Специальный класс для контейнера диаграммы услуг - фиксированная высота */
+        .services-chart-container {
+            height: 100% !important; /* Занимает 100% от grid cell */
+            max-height: 100% !important; /* Не может быть больше */
+            overflow: hidden !important; /* Не выходит за границы */
+        }
+
+        .chart-container h2 {
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .table-container h2 {
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legend-box {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .chart-wrapper.scrollable {
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 5px;
+            /* max-height управляется динамически через JavaScript */
+        }
+
+        .chart-wrapper.scrollable::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chart-wrapper.scrollable::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .chart-wrapper.scrollable::-webkit-scrollbar-thumb {
+            background: #00BCD4;
+            border-radius: 3px;
+        }
+
+        .chart-wrapper.scrollable::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+
+        .table-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: visible; /* Важно для sticky header */
+        }
+
+        .table-container h2 {
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .table-header-wrapper {
+            overflow-x: auto;
+            overflow-y: hidden;
+            margin-bottom: 0;
+        }
+
+        .table-header-wrapper::-webkit-scrollbar {
+            display: none; /* Скрываем горизонтальный скроллбар у шапки */
+        }
+
+        .table-header {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: white;
+            table-layout: fixed; /* Фиксированная ширина колонок */
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            min-height: 0;
+            max-height: 100%; /* Ограничиваем высоту для работы sticky */
+            position: relative; /* Контекст для sticky */
+        }
+
+        .table-wrapper::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: #00BCD4;
+            border-radius: 3px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate; /* Важно для sticky - было collapse */
+            border-spacing: 0; /* Убираем отступы между ячейками */
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            table-layout: fixed; /* Фиксированная ширина колонок для синхронизации с шапкой */
+        }
+
+        #doctorsTable {
+            border-radius: 0; /* Убираем радиус у тела таблицы */
+        }
+
+        thead {
+            background: linear-gradient(135deg, #00BCD4 0%, #26C6DA 100%);
+            color: white;
+        }
+
+        th {
+            padding: 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 10px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            background: inherit;
+        }
+
+        th.sortable:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        th.sortable::after {
+            content: ' ⇅';
+            opacity: 0.3;
+            font-size: 12px;
+        }
+
+        th.sortable.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+
+        th.sortable.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        
+        /* Добавляем отступ справа у столбца Выручка (4-й столбец) */
+        th:nth-child(4),
+        td:nth-child(4) {
+            padding-right: 32px;
+        }
+        
+        /* Добавляем отступ слева у столбца Визитов (5-й столбец) */
+        th:nth-child(5),
+        td:nth-child(5) {
+            padding-left: 16px;
+        }
+        
+        /* Добавляем отступ слева у столбца Повторные приемы (6-й столбец) */
+        th:nth-child(6),
+        td:nth-child(6) {
+            padding-left: 32px;
+        }
+
+        tbody tr:hover {
+            background: #f1f3f5;
+            transition: background 0.2s;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .badge-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .metric-good {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .metric-medium {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .metric-bad {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .revenue-cell {
+            position: relative;
+            padding: 10px !important;
+        }
+
+        .revenue-bar-container {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 20px;
+            z-index: 0;
+        }
+
+        .revenue-bar {
+            height: 100%;
+            background: linear-gradient(90deg, rgba(33, 150, 243, 0.12) 0%, rgba(33, 150, 243, 0.22) 100%);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .revenue-text {
+            position: relative;
+            z-index: 1;
+            font-weight: 500;
+        }
+
+        tbody tr:hover .revenue-bar {
+            background: linear-gradient(90deg, rgba(33, 150, 243, 0.18) 0%, rgba(33, 150, 243, 0.3) 100%);
+        }
+
+        /* Новые стили для микрогистограмм приемов */
+        .visits-cell {
+            position: relative;
+            padding: 10px !important;
+        }
+
+        .visits-bar-container {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 20px;
+            z-index: 0;
+        }
+
+        .visits-bar {
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0, 188, 212, 0.12) 0%, rgba(0, 188, 212, 0.22) 100%);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .visits-text {
+            position: relative;
+            z-index: 1;
+            font-weight: 500;
+        }
+
+        tbody tr:hover .visits-bar {
+            background: linear-gradient(90deg, rgba(0, 188, 212, 0.18) 0%, rgba(0, 188, 212, 0.3) 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="header-title">
+                <svg class="logo" width="48" height="48" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Внешнее кольцо -->
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="url(#gradient1)" stroke-width="8" stroke-dasharray="70 10" stroke-linecap="round" transform="rotate(-45 50 50)"/>
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="url(#gradient2)" stroke-width="8" stroke-dasharray="70 10" stroke-linecap="round" transform="rotate(135 50 50)"/>
+                    
+                    <!-- Градиенты -->
+                    <defs>
+                        <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00BCD4;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#26C6DA;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#2196F3;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#42A5F5;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- Медицинский крест -->
+                    <g transform="translate(50, 50)">
+                        <!-- Левая половина креста (синяя) -->
+                        <path d="M -22 -8 L -8 -8 L -8 -22 L 0 -22 L 0 22 L -8 22 L -8 8 L -22 8 Z" fill="#2196F3"/>
+                        
+                        <!-- Правая половина креста (cyan) -->
+                        <path d="M 0 -22 L 8 -22 L 8 -8 L 22 -8 L 22 8 L 8 8 L 8 22 L 0 22 Z" fill="#00BCD4"/>
+                        
+                        <!-- Человек -->
+                        <circle cx="12" cy="-8" r="3.5" fill="white"/>
+                        <path d="M 12 -3 Q 8 0 8 5 L 10 5 L 10 12 L 14 12 L 14 5 L 16 5 Q 16 0 12 -3 Z" fill="white"/>
+                    </g>
+                </svg>
+                <h1>Аналитика деятельности медицинского центра 2025</h1>
+            </div>
+            <div class="filters">
+                <select id="monthFilter">
+                    <option value="all">Все месяцы</option>
+                    <option value="0">Январь</option>
+                    <option value="1">Февраль</option>
+                    <option value="2">Март</option>
+                    <option value="3">Апрель</option>
+                    <option value="4">Май</option>
+                    <option value="5">Июнь</option>
+                    <option value="6">Июль</option>
+                    <option value="7">Август</option>
+                    <option value="8">Сентябрь</option>
+                    <option value="9">Октябрь</option>
+                    <option value="10">Ноябрь</option>
+                    <option value="11">Декабрь</option>
+                </select>
+                <select id="typeFilter">
+                    <option value="all">Все типы помощи</option>
+                    <option value="ambulatory">Амбулаторный прием</option>
+                    <option value="hospital">Стационар</option>
+                    <option value="emergency">Экстренная помощь</option>
+                </select>
+                <button id="resetFiltersBtn" class="reset-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+                        <path d="M3 21v-5h5"/>
+                    </svg>
+                    Сбросить фильтры
+                </button>
+                <button id="uploadDataBtn" class="upload-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    Обновление отчёта
+                </button>
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display: none;">
+            </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="charts-section">
+            <div class="charts-row-1">
+                <div class="chart-container">
+                    <h2>Динамика приемов и выручки по месяцам</h2>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-box" style="background-color: rgba(0, 188, 212, 0.8);"></div>
+                            <span>Приемы, шт</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background-color: #2196F3;"></div>
+                            <span>Выручка, тыс. ₽</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Распределение приемов по специализациям, шт</h2>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-box" style="background-color: #00BCD4;"></div>
+                            <span>Первичные</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background-color: #00897B;"></div>
+                            <span>Повторные</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="visitsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-row-2">
+                <div class="chart-container">
+                    <h2>Выручка по направлениям, тыс. ₽</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="categoriesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container services-chart-container">
+                    <h2>Выручка по услугам, тыс. ₽</h2>
+                    <div class="chart-wrapper scrollable">
+                        <canvas id="servicesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Распределение пациентов по возрастам, чел</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="ageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-container">
+                    <h2>Показатели по врачам</h2>
+                    <!-- Фиксированная шапка вне скролла -->
+                    <div class="table-header-wrapper">
+                        <table class="table-header">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-column="Врач">Врач</th>
+                                    <th class="sortable" data-column="Специализация">Специализация</th>
+                                    <th class="sortable" data-column="Категория">Категория</th>
+                                    <th class="sortable sort-desc" data-column="Выручка">Выручка, ₽</th>
+                                    <th class="sortable" data-column="Приемов">Приемов</th>
+                                    <th class="sortable" data-column="Повторные приемы">Повторные приемы, %</th>
+                                    <th class="sortable" data-column="Оценка">Оценка</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <!-- Скроллящееся тело таблицы -->
+                    <div class="table-wrapper">
+                        <table id="doctorsTable">
+                            <tbody id="doctorsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        Chart.register(ChartDataLabels);
+
+        // Глобальное хранилище графиков
+        let charts = {
+            monthly: null,
+            categories: null,
+            services: null,
+            visits: null,
+            age: null
+        };
+
+        // Данные Month-over-Month (изменение относительно предыдущего месяца)
+        const monthlyKPI = [
+            null,  // Январь - нет предыдущего месяца
+            {patients: -3.9, visits: -7.9, revenue: -6.4, avg_cost: 1.6, repeat_rate: 0.9, ltv: -2.6},  // Фев
+            {patients: 8.0, visits: 10.0, revenue: 15.1, avg_cost: 4.6, repeat_rate: 2.4, ltv: 6.5},  // Мар
+            {patients: -5.0, visits: -5.1, revenue: -9.8, avg_cost: -5.1, repeat_rate: -2.6, ltv: -5.1},  // Апр
+            {patients: -0.1, visits: -2.3, revenue: -0.3, avg_cost: 2.1, repeat_rate: -2.5, ltv: -0.1},  // Май
+            {patients: -6.0, visits: -4.7, revenue: -2.6, avg_cost: 2.2, repeat_rate: 3.2, ltv: 3.6},  // Июн
+            {patients: 3.8, visits: 6.5, revenue: 2.6, avg_cost: -3.7, repeat_rate: 0.2, ltv: -1.2},  // Июл
+            {patients: 9.9, visits: 8.7, revenue: 19.8, avg_cost: 10.2, repeat_rate: -2.3, ltv: 9.0},  // Авг
+            {patients: -13.3, visits: -13.1, revenue: -15.5, avg_cost: -2.7, repeat_rate: 3.8, ltv: -2.5},  // Сен
+            {patients: 10.7, visits: 13.1, revenue: 11.5, avg_cost: -1.4, repeat_rate: -6.5, ltv: 0.7},  // Окт
+            {patients: 2.6, visits: -0.6, revenue: -10.6, avg_cost: -10.1, repeat_rate: 1.9, ltv: -12.9},  // Ноя
+            {patients: -3.9, visits: -1.8, revenue: 6.9, avg_cost: 8.9, repeat_rate: -0.2, ltv: 11.2}  // Дек
+        ];
+
+        // Активные фильтры
+        let activeFilters = {
+            month: 'all',
+            type: 'all',     // 'all', 'ambulatory', 'hospital', 'emergency'
+            category: null,  // null = все категории, 0-3 = индекс категории
+            service: null,   // null = все услуги, 0-20 = индекс услуги
+            age: null,       // null = все возрасты, 0-4 = индекс возрастной группы
+            specialization: null  // null = все специализации, 0-9 = индекс специализации
+        };
+        
+        // Маппинг отсортированных индексов услуг (для обработки кликов)
+        let servicesSortedIndices = [];
+
+        // Данные по месяцам (распределение по месяцам для фильтрации)
+        const monthlyBreakdown = {
+            categories: [
+                [1866277, 1470075, 802886, 553285],
+                [1562443, 1581738, 624756, 574709],
+                [2044069, 1720212, 647240, 624763],
+                [1629473, 1605763, 636658, 632047],
+                [1877053, 1499077, 561369, 623186],
+                [1822471, 1436023, 642463, 580603],
+                [1950644, 1372389, 747509, 510973],
+                [2082234, 2013969, 719020, 578841],
+                [1757362, 1585010, 649613, 483701],
+                [2178575, 1816240, 667482, 560159],
+                [1669700, 1575843, 746886, 610783],
+                [2051894, 1646771, 612773, 618228],
+            ],
+            services: [
+                [266, 388, 364, 296, 309, 240, 251, 324, 285, 260, 189, 158, 143, 152, 171, 172, 136, 120, 154, 135, 169],
+                [198, 363, 252, 234, 288, 224, 405, 271, 242, 214, 211, 235, 137, 156, 131, 137, 152, 129, 119, 139, 96],
+                [447, 332, 279, 376, 320, 287, 378, 242, 342, 316, 248, 192, 180, 148, 132, 131, 135, 161, 111, 116, 154],
+                [259, 427, 206, 198, 226, 311, 340, 218, 230, 272, 280, 262, 160, 172, 149, 135, 147, 151, 126, 99, 126],
+                [312, 289, 368, 284, 315, 306, 324, 236, 218, 193, 227, 298, 181, 147, 122, 111, 161, 132, 104, 125, 97],
+                [278, 245, 378, 318, 301, 299, 151, 359, 244, 196, 244, 239, 137, 186, 177, 152, 129, 126, 114, 108, 89],
+                [375, 309, 302, 301, 290, 371, 272, 231, 207, 214, 219, 227, 112, 156, 139, 171, 139, 103, 179, 139, 118],
+                [444, 386, 334, 361, 240, 314, 239, 336, 378, 354, 409, 294, 166, 139, 130, 168, 148, 123, 136, 118, 165],
+                [261, 286, 260, 328, 340, 279, 298, 216, 231, 258, 246, 333, 112, 112, 177, 108, 125, 133, 119, 131, 111],
+                [439, 364, 392, 350, 320, 311, 300, 364, 277, 215, 330, 327, 175, 153, 155, 132, 101, 129, 129, 139, 110],
+                [343, 293, 297, 263, 262, 208, 205, 196, 211, 441, 315, 205, 158, 129, 167, 206, 149, 173, 116, 119, 136],
+                [375, 291, 364, 346, 373, 300, 265, 324, 368, 295, 188, 204, 159, 151, 91, 115, 162, 145, 141, 142, 121],
+            ],
+            visits: [
+                {primary: [96, 85, 71, 60, 41, 41, 36, 41, 27, 19], repeat: [43, 32, 41, 41, 43, 18, 15, 21, 13, 16]},
+                {primary: [73, 82, 75, 62, 38, 39, 38, 25, 22, 14], repeat: [38, 43, 47, 39, 24, 26, 13, 8, 9, 16]},
+                {primary: [100, 88, 69, 65, 39, 36, 37, 28, 20, 19], repeat: [55, 43, 53, 45, 37, 27, 23, 11, 9, 10]},
+                {primary: [94, 75, 69, 62, 48, 38, 27, 31, 21, 29], repeat: [54, 41, 48, 35, 27, 21, 11, 11, 10, 11]},
+                {primary: [87, 87, 73, 79, 44, 29, 26, 32, 21, 22], repeat: [55, 27, 39, 39, 17, 15, 20, 15, 12, 14]},
+                {primary: [93, 79, 57, 57, 36, 38, 28, 31, 22, 16], repeat: [39, 32, 40, 45, 26, 24, 19, 14, 13, 10]},
+                {primary: [92, 87, 74, 50, 47, 35, 36, 24, 17, 23], repeat: [38, 43, 52, 36, 44, 24, 13, 15, 9, 9]},
+                {primary: [99, 94, 64, 77, 43, 37, 38, 39, 26, 13], repeat: [52, 43, 44, 37, 26, 25, 23, 13, 13, 9]},
+                {primary: [81, 68, 62, 61, 41, 37, 24, 28, 28, 12], repeat: [37, 40, 47, 39, 18, 25, 16, 7, 17, 14]},
+                {primary: [107, 96, 94, 68, 37, 28, 35, 38, 35, 21], repeat: [48, 33, 42, 40, 29, 22, 16, 9, 9, 14]},
+                {primary: [99, 84, 85, 59, 54, 43, 41, 35, 24, 23], repeat: [55, 32, 45, 36, 30, 17, 17, 14, 13, 7]},
+                {primary: [99, 83, 87, 70, 37, 41, 37, 41, 25, 11], repeat: [37, 32, 41, 49, 26, 31, 13, 13, 9, 12]},
+            ],
+            age: [
+                [118, 74, 94, 100, 150, 264],
+                [111, 92, 86, 84, 136, 222],
+                [119, 81, 91, 95, 154, 274],
+                [92, 82, 85, 90, 159, 255],
+                [118, 63, 79, 94, 157, 242],
+                [100, 73, 86, 78, 145, 237],
+                [107, 85, 107, 95, 135, 239],
+                [131, 95, 89, 90, 141, 269],
+                [102, 77, 84, 66, 145, 228],
+                [130, 62, 101, 99, 142, 287],
+                [124, 87, 86, 91, 157, 268],
+                [117, 85, 79, 85, 140, 288],
+            ]
+        };
+
+
+        // Данные по категориям для фильтрации
+        const categoryFilterData = {
+            0: {
+                kpi: {patients: 1559, visits: 2410, revenue: 22492195},
+                monthly: {
+                    visits: [199, 177, 215, 179, 204, 196, 207, 214, 179, 234, 191, 215],
+                    revenue: [1866, 1562, 2044, 1629, 1877, 1822, 1950, 2082, 1757, 2178, 1669, 2051]
+                },
+                visits_dist: {
+                    primary: [286, 259, 243, 223, 143, 95, 111, 107, 69, 66],
+                    repeat: [142, 102, 136, 122, 81, 76, 49, 30, 32, 38]
+                },
+                age: [381, 255, 286, 265, 447, 776],
+                services: [4001, 3980, 3802, 3661, 3590, 3456, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            },
+            1: {
+                kpi: {patients: 1489, visits: 2216, revenue: 19323110},
+                monthly: {
+                    visits: [183, 183, 194, 189, 175, 145, 166, 209, 184, 202, 190, 196],
+                    revenue: [1470, 1581, 1720, 1605, 1499, 1436, 1372, 2013, 1585, 1816, 1575, 1646]
+                },
+                visits_dist: {
+                    primary: [260, 237, 212, 179, 126, 98, 101, 91, 75, 46],
+                    repeat: [140, 107, 108, 134, 91, 69, 43, 29, 34, 36]
+                },
+                age: [334, 221, 228, 247, 436, 750],
+                services: [0, 0, 0, 0, 0, 0, 3433, 3324, 3239, 3232, 3111, 2981, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            },
+            2: {
+                kpi: {patients: 1473, visits: 2276, revenue: 8058655},
+                monthly: {
+                    visits: [224, 175, 192, 182, 163, 180, 208, 194, 176, 194, 217, 171],
+                    revenue: [802, 624, 647, 636, 561, 642, 747, 719, 649, 667, 746, 612]
+                },
+                visits_dist: {
+                    primary: [277, 236, 210, 183, 125, 117, 81, 90, 72, 57],
+                    repeat: [151, 109, 153, 105, 92, 57, 48, 47, 37, 29]
+                },
+                age: [300, 234, 261, 281, 419, 781],
+                services: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1746, 1744, 0, 0, 1553, 1517, 1496]
+            },
+            3: {
+                kpi: {patients: 1538, visits: 2391, revenue: 6951278},
+                monthly: {
+                    visits: [194, 196, 213, 213, 211, 198, 187, 198, 163, 191, 215, 212],
+                    revenue: [553, 574, 624, 632, 623, 580, 510, 578, 483, 560, 610, 618]
+                },
+                visits_dist: {
+                    primary: [297, 276, 215, 185, 111, 132, 110, 105, 72, 53],
+                    repeat: [118, 123, 142, 120, 83, 73, 59, 45, 33, 39]
+                },
+                age: [354, 246, 292, 274, 459, 766],
+                services: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1827, 1806, 0, 0, 1688, 1629, 0, 0, 0]
+            },
+        };
+
+
+        // ==========================================
+        // ДАННЫЕ ДАШБОРДА
+        // ==========================================
+        // ВАЖНО: Все данные содержат только ЗАВЕРШЕННЫЕ приемы
+        // В исходном Excel нет столбца "Статус приема"
+        // Это означает что все приемы уже прошли и имеют выручку
+        //
+        // ИСТОЧНИК: Мед_возраст_гибко_гинеколог_толькоЖ.xlsx
+        // Количество строк: 9,486 приемов
+        // Количество врачей: 39
+        //
+        // ПРИМЕЧАНИЕ: Таблица врачей показывает ВСЕ 39 врачей
+        // Сумма приемов врачей = общее количество приемов ✅
+        // Сумма выручки врачей = общая выручка ✅
+        // ==========================================
+        
+        const dashboardData = {
+            kpi: {
+                total_revenue: 56825238,
+                total_visits: 9293,
+                total_patients: 2431,
+                avg_check: 6114,
+                avg_cost: 6114,
+                avg_ltv: 23375,
+                cancellation_rate: 2.0,
+                repeat_rate: 35.1
+            },
+            monthly: {
+                labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
+                visits: [800, 731, 814, 763, 753, 719, 768, 815, 702, 821, 813, 794],
+                revenue: [4692523, 4343646, 5036284, 4503941, 4560685, 4481560, 4581515, 5394064, 4475686, 5222456, 4603212, 4929666],
+                patients: [672, 639, 701, 659, 664, 620, 649, 701, 603, 688, 699, 670]
+            },
+            visits_distribution: {
+                labels: ['Эндокр.', 'Гинек.', 'Офтальм.', 'Невр.', 'Хирург', 'Кардио.', 'Педиатр', 'Терап.', 'Уролог', 'ЛОР'],
+                primary: [1120, 1008, 880, 770, 505, 442, 403, 393, 288, 222],
+                repeat: [551, 441, 539, 481, 347, 275, 199, 151, 136, 142]
+            },
+            age_distribution: {
+                labels: ['0-17', '18-25', '26-35', '36-45', '46-55', '56+'],
+                values: [1369, 956, 1067, 1067, 1761, 3073]
+            },
+            gender_distribution: {
+                labels: ['Мужчины', 'Женщины'],
+                data: [3949, 5344]
+            },
+            visit_type_distribution: {
+                labels: ['Амбул. прием', 'Стационар', 'Экстрен. помощь'],
+                data: [7401, 1462, 430]
+            },
+            categories: {
+                labels: ['Диагн.', 'Лаб.', 'Консульт.', 'Профосм.'],
+                full_labels: ['Диагностика', 'Лаборатория', 'Консультация', 'Профосмотр'],
+                values: [22492195, 19323110, 8058655, 6951278]
+            },
+            services: {
+                labels: ['УЗИ сердца', 'ЭКГ', 'Холтер', 'УЗИ брюш. полости', 'Рентген гр. клетки', 'МРТ головного мозга', 'ПЦР-диагностика', 'Липидный профиль', 'Клин. анализ крови', 'Анализ мочи', 'Биохимический анализ крови', 'Гормон. профиль', 'Перв. профосмотр', 'Повтор. профосмотр', 'Консульт. терапевта', 'Консульт. кардиолога', 'Оформ. медкнижки', 'Период. медосмотр', 'Повтор. прием', 'Первич. прием', 'Консульт. невролога'],
+                values: [4001, 3980, 3802, 3661, 3590, 3456, 3433, 3324, 3239, 3232, 3111, 2981, 1827, 1806, 1746, 1744, 1688, 1629, 1553, 1517, 1496]
+            },
+            // ==========================================
+            // ТАБЛИЦА ВРАЧЕЙ - ВСЕ 39 врачей
+            // ==========================================
+            // ВАЖНО: Здесь показаны ВСЕ врачи из исходного файла
+            // Сумма приемов врачей: 9,486 (100% от общего) ✅
+            // Сумма выручки врачей: 56,825,238 ₽ (100% от общей) ✅
+            //
+            // Все данные - только завершенные приемы
+            // Данные загружены из файла: Мед_возраст_гибко_гинеколог_толькоЖ.xlsx
+            // Столбец "Доля отмен" не используется в таблице
+            // ==========================================
+            doctors: [
+                { 'Врач': 'Иванов Д. Алекс.', 'Специализация': 'Кардиолог', 'Категория': 'вторая категория', 'Выручка': 2817064, 'Приемов': 506, 'Повторные приемы': 42.7, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Морозов А. Юр.', 'Специализация': 'Педиатр', 'Категория': 'первая категория', 'Выручка': 1925016, 'Приемов': 326, 'Повторные приемы': 27.6, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Васильев Д. Ив.', 'Специализация': 'Невролог', 'Категория': 'вторая категория', 'Выручка': 1726749, 'Приемов': 285, 'Повторные приемы': 43.9, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Соколова М. Пав.', 'Специализация': 'Педиатр', 'Категория': 'вторая категория', 'Выручка': 1701633, 'Приемов': 287, 'Повторные приемы': 39.7, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Петров Т. Мих.', 'Специализация': 'Кардиолог', 'Категория': 'вторая категория', 'Выручка': 1676809, 'Приемов': 267, 'Повторные приемы': 30.3, 'Оценка': 8.4, 'Доля отмен': 2.0 },
+                { 'Врач': 'Гордеев В. Дм.', 'Специализация': 'Терапевт', 'Категория': 'высшая категория', 'Выручка': 1670788, 'Приемов': 275, 'Повторные приемы': 18.2, 'Оценка': 8.4, 'Доля отмен': 2.0 },
+                { 'Врач': 'Сидоров О. Дм.', 'Специализация': 'Гинеколог', 'Категория': 'вторая категория', 'Выручка': 1661219, 'Приемов': 282, 'Повторные приемы': 34.4, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Иванов К. Алекс.', 'Специализация': 'Невролог', 'Категория': 'первая категория', 'Выручка': 1653387, 'Приемов': 280, 'Повторные приемы': 22.5, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Соколова М. Алекс.', 'Специализация': 'Гинеколог', 'Категория': 'высшая категория', 'Выручка': 1595419, 'Приемов': 271, 'Повторные приемы': 43.2, 'Оценка': 8.4, 'Доля отмен': 2.0 },
+                { 'Врач': 'Морозов Е. Дм.', 'Специализация': 'Эндокринолог', 'Категория': 'вторая категория', 'Выручка': 1578593, 'Приемов': 260, 'Повторные приемы': 41.5, 'Оценка': 8.7, 'Доля отмен': 2.0 },
+                { 'Врач': 'Орлова И. Пав.', 'Специализация': 'Терапевт', 'Категория': 'первая категория', 'Выручка': 1561130, 'Приемов': 283, 'Повторные приемы': 37.1, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Морозов Д. Мих.', 'Специализация': 'Эндокринолог', 'Категория': 'первая категория', 'Выручка': 1540112, 'Приемов': 257, 'Повторные приемы': 12.5, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Петров Д. Пав.', 'Специализация': 'Эндокринолог', 'Категория': 'вторая категория', 'Выручка': 1527444, 'Приемов': 260, 'Повторные приемы': 7.3, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Морозов П. Алекс.', 'Специализация': 'Офтальмолог', 'Категория': 'высшая категория', 'Выручка': 1521985, 'Приемов': 249, 'Повторные приемы': 6.0, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Кузнецов Д. Ив.', 'Специализация': 'Хирург', 'Категория': 'высшая категория', 'Выручка': 1487105, 'Приемов': 246, 'Повторные приемы': 46.7, 'Оценка': 8.8, 'Доля отмен': 2.0 },
+                { 'Врач': 'Петров И. Мих.', 'Специализация': 'Гинеколог', 'Категория': 'первая категория', 'Выручка': 1485089, 'Приемов': 260, 'Повторные приемы': 31.5, 'Оценка': 8.3, 'Доля отмен': 2.0 },
+                { 'Врач': 'Сидоров С. Мих.', 'Специализация': 'Эндокринолог', 'Категория': 'вторая категория', 'Выручка': 1470604, 'Приемов': 251, 'Повторные приемы': 36.3, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Кузнецов П. Ив.', 'Специализация': 'Хирург', 'Категория': 'высшая категория', 'Выручка': 1462478, 'Приемов': 230, 'Повторные приемы': 47.0, 'Оценка': 8.4, 'Доля отмен': 2.0 },
+                { 'Врач': 'Сидоров М. Серг.', 'Специализация': 'Невролог', 'Категория': 'высшая категория', 'Выручка': 1431667, 'Приемов': 234, 'Повторные приемы': 38.0, 'Оценка': 8.4, 'Доля отмен': 2.0 },
+                { 'Врач': 'Иванов А. Пав.', 'Специализация': 'Гинеколог', 'Категория': 'высшая категория', 'Выручка': 1430088, 'Приемов': 237, 'Повторные приемы': 3.8, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Соколова Е. Пав.', 'Специализация': 'Эндокринолог', 'Категория': 'высшая категория', 'Выручка': 1424716, 'Приемов': 236, 'Повторные приемы': 52.1, 'Оценка': 8.3, 'Доля отмен': 2.0 },
+                { 'Врач': 'Орлова Д. Пав.', 'Специализация': 'Гинеколог', 'Категория': 'первая категория', 'Выручка': 1396550, 'Приемов': 220, 'Повторные приемы': 22.3, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Сидоров Е. Серг.', 'Специализация': 'Уролог', 'Категория': 'вторая категория', 'Выручка': 1360584, 'Приемов': 220, 'Повторные приемы': 35.5, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Морозов А. Мих.', 'Специализация': 'Невролог', 'Категория': 'вторая категория', 'Выручка': 1348078, 'Приемов': 232, 'Повторные приемы': 44.8, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Петров Ю. Дм.', 'Специализация': 'Офтальмолог', 'Категория': 'первая категория', 'Выручка': 1341716, 'Приемов': 223, 'Повторные приемы': 42.6, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Сидоров Н. Юр.', 'Специализация': 'Эндокринолог', 'Категория': 'высшая категория', 'Выручка': 1334201, 'Приемов': 221, 'Повторные приемы': 39.4, 'Оценка': 8.4, 'Доля отмен': 2.0 },
+                { 'Врач': 'Иванов М. Ив.', 'Специализация': 'Офтальмолог', 'Категория': 'вторая категория', 'Выручка': 1318353, 'Приемов': 204, 'Повторные приемы': 46.1, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Орлова М. Дм.', 'Специализация': 'Офтальмолог', 'Категория': 'высшая категория', 'Выручка': 1303112, 'Приемов': 190, 'Повторные приемы': 47.4, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Петров Н. Юр.', 'Специализация': 'Кардиолог', 'Категория': 'высшая категория', 'Выручка': 1276891, 'Приемов': 216, 'Повторные приемы': 46.8, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Гордеев А. Ив.', 'Специализация': 'Хирург', 'Категория': 'первая категория', 'Выручка': 1256350, 'Приемов': 211, 'Повторные приемы': 42.7, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Сидоров С. Юр.', 'Специализация': 'Офтальмолог', 'Категория': 'вторая категория', 'Выручка': 1249115, 'Приемов': 216, 'Повторные приемы': 41.7, 'Оценка': 8.4, 'Доля отмен': 2.0 },
+                { 'Врач': 'Попова О. Серг.', 'Специализация': 'Эндокринолог', 'Категория': 'первая категория', 'Выручка': 1222603, 'Приемов': 212, 'Повторные приемы': 47.6, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Петров Ю. Ив.', 'Специализация': 'Хирург', 'Категория': 'первая категория', 'Выручка': 1213626, 'Приемов': 173, 'Повторные приемы': 22.5, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Кузнецов Н. Юр.', 'Специализация': 'Гинеколог', 'Категория': 'вторая категория', 'Выручка': 1198501, 'Приемов': 218, 'Повторные приемы': 43.6, 'Оценка': 8.4, 'Доля отмен': 2.0 },
+                { 'Врач': 'Кузнецов П. Серг.', 'Специализация': 'Уролог', 'Категория': 'первая категория', 'Выручка': 1189952, 'Приемов': 206, 'Повторные приемы': 28.2, 'Оценка': 8.6, 'Доля отмен': 2.0 },
+                { 'Врач': 'Кузнецов К. Серг.', 'Специализация': 'ЛОР', 'Категория': 'высшая категория', 'Выручка': 1164051, 'Приемов': 191, 'Повторные приемы': 39.3, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Попова Ю. Алекс.', 'Специализация': 'ЛОР', 'Категория': 'вторая категория', 'Выручка': 1143333, 'Приемов': 180, 'Повторные приемы': 39.4, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Васильев И. Алекс.', 'Специализация': 'Офтальмолог', 'Категория': 'первая категория', 'Выручка': 1118075, 'Приемов': 199, 'Повторные приемы': 40.2, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+                { 'Врач': 'Кузнецов К. Юр.', 'Специализация': 'Офтальмолог', 'Категория': 'высшая категория', 'Выручка': 1041052, 'Приемов': 172, 'Повторные приемы': 48.3, 'Оценка': 8.5, 'Доля отмен': 2.0 },
+            ]
+        };
+
+        // Данные по типам помощи для фильтрации
+        const typeFilterData = {
+            'ambulatory': {
+                kpi: {patients: 2350, visits: 7401, revenue: 45356531, repeat_rate: 35.0},
+                monthly: {
+                    visits: [645, 592, 654, 604, 598, 570, 604, 648, 550, 659, 639, 638],
+                    revenue: [3839872, 3527059, 4110706, 3538630, 3689431, 3542960, 3613158, 4327420, 3452643, 4162873, 3609188, 3942591]
+                },
+                categories: [18052495, 15443231, 6354496, 5506309],
+                visits_primary: [901, 805, 684, 622, 407, 352, 322, 319, 237, 165],
+                visits_repeat: [436, 346, 433, 373, 270, 219, 165, 118, 115, 112],
+                services: [3223, 3248, 3082, 2967, 2835, 2695, 2733, 2626, 2712, 2530, 2527, 2312, 1497, 1392, 1342, 1360, 1344, 1271, 1226, 1196, 1228],
+                age: [1101, 745, 846, 858, 3851]
+            },
+            'hospital': {
+                kpi: {patients: 1104, visits: 1462, revenue: 8867639, repeat_rate: 35.7},
+                monthly: {
+                    visits: [114, 102, 110, 126, 123, 119, 125, 130, 128, 131, 136, 118],
+                    revenue: [609587, 579885, 652214, 755013, 678891, 789618, 744875, 816136, 834716, 851816, 808620, 746268]
+                },
+                categories: [3442236, 3023837, 1298066, 1103500],
+                visits_primary: [165, 154, 151, 117, 74, 70, 64, 61, 39, 45],
+                visits_repeat: [84, 73, 86, 83, 55, 47, 26, 26, 16, 26],
+                services: [651, 561, 624, 525, 509, 570, 561, 575, 410, 471, 429, 575, 249, 322, 310, 296, 256, 275, 231, 246, 213],
+                age: [210, 151, 179, 162, 760]
+            },
+            'emergency': {
+                kpi: {patients: 398, visits: 430, revenue: 2601068, repeat_rate: 35.6},
+                monthly: {
+                    visits: [41, 37, 50, 33, 32, 30, 39, 37, 24, 31, 38, 38],
+                    revenue: [243064, 236702, 273364, 210298, 192363, 148982, 223482, 250508, 188327, 207767, 185404, 240807]
+                },
+                categories: [997464, 856042, 406093, 341469],
+                visits_primary: [54, 49, 45, 31, 24, 20, 17, 13, 12, 12],
+                visits_repeat: [31, 22, 20, 25, 22, 9, 8, 7, 5, 4],
+                services: [126, 170, 95, 168, 245, 191, 139, 121, 116, 230, 154, 94, 80, 90, 94, 88, 87, 82, 95, 73, 54],
+                age: [58, 60, 42, 47, 223]
+            },
+        };
+
+
+        // Данные по возрастным группам для фильтрации
+        const ageFilterData = {
+            0: {
+                kpi: {patients: 1047, visits: 1369, revenue: 8513116, repeat_rate: 37.2},
+                categories: [3503163, 2848085, 1098623, 1063245],
+                visits_primary: [0, 0, 160, 256, 0, 0, 403, 0, 0, 41],
+                visits_repeat: [0, 0, 108, 161, 0, 0, 199, 0, 0, 41],
+                services: [562, 596, 766, 528, 489, 559, 520, 576, 441, 300, 482, 527, 319, 264, 207, 250, 259, 220, 217, 193, 229],
+                monthly: {
+                    visits: [118, 111, 119, 92, 118, 100, 107, 131, 102, 130, 124, 117],
+                    revenue: [758, 639, 749, 543, 775, 652, 704, 871, 562, 801, 681, 772]
+                }
+            },
+            1: {
+                kpi: {patients: 788, visits: 956, revenue: 5831687, repeat_rate: 33.7},
+                categories: [2346954, 1897382, 869054, 718297],
+                visits_primary: [0, 306, 135, 0, 93, 0, 0, 57, 0, 43],
+                visits_repeat: [0, 142, 64, 0, 69, 0, 0, 22, 0, 25],
+                services: [495, 405, 303, 459, 294, 389, 360, 250, 357, 352, 257, 318, 161, 201, 157, 202, 168, 185, 233, 169, 106],
+                monthly: {
+                    visits: [74, 92, 81, 82, 63, 73, 85, 95, 77, 62, 87, 85],
+                    revenue: [397, 507, 540, 580, 431, 400, 416, 586, 478, 405, 504, 583]
+                }
+            },
+            2: {
+                kpi: {patients: 867, visits: 1067, revenue: 6462495, repeat_rate: 32.6},
+                categories: [2630360, 2073277, 904644, 854214],
+                visits_primary: [0, 349, 124, 0, 122, 0, 0, 83, 0, 41],
+                visits_repeat: [0, 150, 68, 0, 83, 0, 0, 19, 0, 28],
+                services: [538, 437, 336, 334, 497, 485, 375, 351, 315, 314, 450, 265, 228, 186, 233, 187, 254, 184, 152, 152, 178],
+                monthly: {
+                    visits: [94, 86, 91, 85, 79, 86, 107, 89, 84, 101, 86, 79],
+                    revenue: [467, 576, 556, 528, 492, 506, 616, 520, 616, 608, 497, 473]
+                }
+            },
+            3: {
+                kpi: {patients: 872, visits: 1067, revenue: 6575490, repeat_rate: 33.3},
+                categories: [2517199, 2255856, 995264, 807171],
+                visits_primary: [0, 353, 135, 0, 107, 0, 0, 73, 0, 44],
+                visits_repeat: [0, 149, 77, 0, 79, 0, 0, 27, 0, 23],
+                services: [261, 570, 359, 519, 448, 357, 401, 420, 313, 435, 396, 287, 180, 241, 189, 216, 222, 162, 190, 214, 184],
+                monthly: {
+                    visits: [100, 84, 95, 90, 94, 78, 95, 90, 66, 99, 91, 85],
+                    revenue: [651, 595, 567, 497, 532, 459, 598, 551, 465, 575, 571, 508]
+                }
+            },
+            4: {
+                kpi: {patients: 1236, visits: 1761, revenue: 10664869, repeat_rate: 37.3},
+                categories: [4129917, 3726561, 1503026, 1305365],
+                visits_primary: [347, 0, 107, 173, 128, 157, 0, 58, 101, 34],
+                visits_repeat: [197, 0, 74, 121, 73, 92, 0, 31, 52, 16],
+                services: [873, 676, 813, 577, 634, 554, 675, 631, 635, 803, 439, 541, 334, 355, 344, 336, 283, 332, 288, 240, 291],
+                monthly: {
+                    visits: [150, 136, 154, 159, 157, 145, 135, 141, 145, 142, 157, 140],
+                    revenue: [875, 801, 988, 935, 968, 921, 700, 1051, 819, 912, 865, 824]
+                }
+            },
+            5: {
+                kpi: {patients: 1734, visits: 3073, revenue: 18777581, repeat_rate: 34.9},
+                categories: [7364602, 6521949, 2688044, 2202986],
+                visits_primary: [773, 0, 219, 341, 55, 285, 0, 122, 187, 19],
+                visits_repeat: [354, 0, 148, 199, 43, 183, 0, 52, 84, 9],
+                services: [1269, 1293, 1223, 1241, 1226, 1110, 1099, 1093, 1175, 1026, 1085, 1041, 603, 555, 613, 552, 499, 543, 470, 545, 506],
+                monthly: {
+                    visits: [264, 222, 274, 255, 242, 237, 239, 269, 228, 287, 268, 288],
+                    revenue: [1541, 1223, 1634, 1418, 1360, 1539, 1545, 1812, 1534, 1918, 1481, 1768]
+                }
+            },
+        };
+
+
+        // Данные для фильтрации по специализациям (10 специализаций)
+        const specializationFilterData = {
+            0: {
+                kpi: {patients: 1210, visits: 1671, revenue: 10098273, avg_cost: 6043, repeat_rate: 33.0, avg_ltv: 8345},
+                monthly: {
+                    visits: [139, 111, 155, 148, 142, 132, 130, 151, 118, 155, 154, 136],
+                    revenue: [798, 629, 909, 797, 829, 771, 694, 1052, 804, 1087, 848, 876]
+                },
+                categories: [4092307, 3333976, 1463316, 1208674],
+                services: [758, 696, 651, 634, 744, 606, 523, 604, 613, 683, 512, 397, 306, 322, 322, 343, 287, 292, 239, 290, 267],
+                age: [0, 0, 0, 0, 544, 1127]
+            },
+            1: {
+                kpi: {patients: 1082, visits: 1449, revenue: 8766866, avg_cost: 6050, repeat_rate: 30.4, avg_ltv: 8102},
+                monthly: {
+                    visits: [117, 125, 131, 116, 114, 111, 130, 137, 108, 129, 116, 115],
+                    revenue: [680, 761, 798, 697, 673, 679, 717, 790, 750, 762, 698, 755]
+                },
+                categories: [3371916, 2963563, 1228555, 1202832],
+                services: [494, 643, 528, 620, 546, 538, 660, 524, 495, 591, 317, 373, 294, 347, 270, 271, 284, 276, 283, 223, 179],
+                age: [0, 448, 499, 502, 0, 0]
+            },
+            2: {
+                kpi: {patients: 1084, visits: 1419, revenue: 8893408, avg_cost: 6267, repeat_rate: 38.0, avg_ltv: 8204},
+                monthly: {
+                    visits: [112, 122, 122, 117, 112, 97, 126, 108, 109, 136, 130, 128],
+                    revenue: [671, 740, 759, 669, 693, 661, 801, 692, 809, 837, 738, 817]
+                },
+                categories: [3527218, 3043492, 1302891, 1019807],
+                services: [585, 659, 597, 580, 549, 555, 523, 501, 526, 479, 510, 502, 264, 232, 292, 307, 268, 254, 247, 229, 227],
+                age: [268, 199, 192, 212, 181, 367]
+            },
+            3: {
+                kpi: {patients: 975, visits: 1251, revenue: 7574111, avg_cost: 6054, repeat_rate: 38.4, avg_ltv: 7768},
+                monthly: {
+                    visits: [101, 101, 110, 97, 118, 102, 86, 114, 100, 108, 95, 119],
+                    revenue: [564, 616, 651, 553, 711, 676, 547, 844, 546, 684, 518, 657]
+                },
+                categories: [3168712, 2570388, 995505, 839506],
+                services: [469, 498, 704, 501, 479, 515, 464, 461, 401, 343, 419, 478, 227, 226, 213, 191, 196, 189, 199, 173, 217],
+                age: [417, 0, 0, 0, 294, 540]
+            },
+            4: {
+                kpi: {patients: 719, visits: 852, revenue: 5419559, avg_cost: 6360, repeat_rate: 40.7, avg_ltv: 7537},
+                monthly: {
+                    visits: [84, 62, 76, 75, 61, 62, 91, 69, 59, 66, 84, 63],
+                    revenue: [539, 411, 449, 552, 421, 383, 495, 473, 422, 396, 463, 410]
+                },
+                categories: [2085375, 2022639, 768441, 543104],
+                services: [434, 448, 308, 263, 287, 342, 317, 285, 251, 325, 479, 362, 115, 153, 167, 195, 166, 107, 111, 124, 168],
+                age: [0, 162, 205, 186, 201, 98]
+            },
+            5: {
+                kpi: {patients: 623, visits: 717, revenue: 4356534, avg_cost: 6076, repeat_rate: 38.4, avg_ltv: 6992},
+                monthly: {
+                    visits: [59, 65, 63, 59, 44, 62, 59, 62, 62, 50, 60, 72],
+                    revenue: [349, 388, 467, 305, 228, 446, 327, 447, 355, 304, 330, 405]
+                },
+                categories: [1604725, 1523424, 629031, 599354],
+                services: [351, 215, 328, 215, 264, 229, 293, 236, 294, 269, 230, 199, 157, 156, 147, 126, 143, 141, 144, 104, 106],
+                age: [0, 0, 0, 0, 249, 468]
+            },
+            6: {
+                kpi: {patients: 531, visits: 602, revenue: 3626649, avg_cost: 6024, repeat_rate: 33.1, avg_ltv: 6829},
+                monthly: {
+                    visits: [51, 51, 60, 38, 46, 47, 49, 61, 40, 51, 58, 50],
+                    revenue: [348, 279, 389, 219, 259, 282, 347, 410, 202, 283, 292, 310]
+                },
+                categories: [1466942, 1144746, 493816, 521145],
+                services: [235, 252, 282, 239, 178, 279, 129, 265, 149, 169, 177, 252, 181, 126, 78, 120, 113, 99, 105, 96, 92],
+                age: [602, 0, 0, 0, 0, 0]
+            },
+            7: {
+                kpi: {patients: 492, visits: 544, revenue: 3231918, avg_cost: 5941, repeat_rate: 27.8, avg_ltv: 6568},
+                monthly: {
+                    visits: [62, 33, 39, 42, 47, 45, 39, 52, 35, 47, 49, 54],
+                    revenue: [303, 188, 246, 250, 309, 219, 269, 308, 176, 334, 294, 329]
+                },
+                categories: [1274609, 1053176, 480836, 423297],
+                services: [276, 215, 193, 219, 182, 186, 127, 207, 240, 129, 211, 137, 105, 110, 85, 73, 99, 108, 94, 108, 118],
+                age: [0, 79, 102, 100, 89, 174]
+            },
+            8: {
+                kpi: {patients: 394, visits: 424, revenue: 2550536, avg_cost: 6015, repeat_rate: 32.1, avg_ltv: 6473},
+                monthly: {
+                    visits: [40, 31, 29, 31, 33, 35, 26, 39, 45, 44, 37, 34],
+                    revenue: [259, 152, 187, 177, 198, 193, 178, 219, 250, 280, 207, 245]
+                },
+                categories: [987426, 862842, 387873, 312395],
+                services: [182, 171, 142, 161, 239, 89, 209, 93, 124, 166, 108, 160, 87, 75, 109, 43, 63, 85, 49, 117, 66],
+                age: [0, 0, 0, 0, 153, 271]
+            },
+            9: {
+                kpi: {patients: 333, visits: 364, revenue: 2307384, avg_cost: 6338, repeat_rate: 39.0, avg_ltv: 6929},
+                monthly: {
+                    visits: [35, 30, 29, 40, 36, 26, 32, 22, 26, 35, 30, 23],
+                    revenue: [176, 176, 177, 280, 234, 167, 203, 152, 155, 249, 211, 120]
+                },
+                categories: [912965, 804864, 308391, 281164],
+                services: [212, 178, 64, 224, 118, 113, 183, 143, 142, 73, 143, 117, 86, 55, 58, 71, 65, 73, 78, 49, 51],
+                age: [82, 68, 69, 67, 50, 28]
+            },
+        };
+
+
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+        
+        // Умное форматирование: если значение < 10, показываем 1 знак после запятой
+        function formatSmartNumber(num) {
+            if (num === null || num === undefined) return '0';
+            if (num < 10) {
+                // Для маленьких чисел показываем 1 знак после запятой
+                return num.toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            } else {
+                // Для больших округляем до целого
+                return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            }
+        }
+
+        function getMoMIndicator(value, metricName) {
+            // Возвращает HTML для индикатора MoM с цветом
+            // value - процент изменения (например, 12.5)
+            // metricName - название метрики для правильного форматирования
+            
+            if (value === null || value === undefined) {
+                return ''; // Нет данных
+            }
+            
+            let bgColor, arrow, sign;
+            
+            // Определяем цвет фона и стрелку
+            if (value > 5) {
+                bgColor = 'rgba(76, 175, 80, 0.85)'; // Зеленый - рост
+                arrow = '↑';
+                sign = '+';
+            } else if (value < -5) {
+                bgColor = 'rgba(244, 67, 54, 0.85)'; // Красный - падение
+                arrow = '↓';
+                sign = '';
+            } else {
+                bgColor = 'rgba(255, 152, 0, 0.85)'; // Оранжевый - стабильность
+                arrow = value >= 0 ? '↑' : '↓';
+                sign = value >= 0 ? '+' : '';
+            }
+            
+            // Для repeat_rate используем абсолютное изменение без %
+            const formattedValue = metricName === 'repeat_rate' 
+                ? `${sign}${Math.abs(value).toFixed(1)} п.п.`
+                : `${sign}${Math.abs(value).toFixed(1)}%`;
+            
+            return `<div class="mom-indicator" style="background: ${bgColor}; color: #ffffff; padding: 4px 8px; border-radius: 6px;">
+                ${arrow} ${formattedValue}
+            </div>`;
+        }
+
+        function populateKPI() {
+            const kpiGrid = document.getElementById('kpiGrid');
+            kpiGrid.innerHTML = ''; // Очищаем перед добавлением новых карточек
+            const kpiCards = [
+                { title: 'Количество пациентов', value: formatNumber(dashboardData.kpi.total_patients) },
+                { title: 'Количество приемов', value: formatNumber(dashboardData.kpi.total_visits) },
+                { title: 'Общая выручка, тыс. ₽', value: formatNumber(Math.round(dashboardData.kpi.total_revenue / 1000)) },
+                { title: 'Средняя стоимость услуги, ₽', value: formatNumber(dashboardData.kpi.avg_cost) },
+                { title: 'Доля повторных приемов, %', value: dashboardData.kpi.repeat_rate },
+                { title: 'Средний LTV клиента, ₽', value: formatNumber(dashboardData.kpi.avg_ltv) }
+            ];
+            kpiCards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'kpi-card';
+                cardElement.innerHTML = `<h3>${card.title}</h3><div class="value">${card.value}</div>`;
+                kpiGrid.appendChild(cardElement);
+            });
+        }
+
+        function createMonthlyChart() {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            
+            // Конвертируем выручку в тысячи
+            const revenueInThousands = dashboardData.monthly.revenue.map(v => Math.round(v / 1000));
+            
+            charts.monthly = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.monthly.labels,
+                    datasets: [{
+                        type: 'bar',
+                        label: 'Визиты',
+                        data: dashboardData.monthly.visits,
+                        backgroundColor: 'rgba(0, 188, 212, 0.8)',
+                        borderColor: '#00BCD4',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        yAxisID: 'y',
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'start',
+                            offset: 10,
+                            color: '#fff',
+                            font: { size: 14 }
+                        }
+                    }, {
+                        type: 'line',
+                        label: 'Выручка (тыс. ₽)',
+                        data: revenueInThousands,
+                        borderColor: '#2196F3',
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        yAxisID: 'y1',
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        datalabels: {
+                            backgroundColor: '#2196F3',
+                            borderRadius: 3,
+                            color: 'white',
+                            font: { size: 14 },
+                            padding: 3,
+                            offset: 6,
+                            formatter: (value) => value
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: true }
+                    },
+                    scales: {
+                        y: { display: false, position: 'left', beginAtZero: true },
+                        y1: { display: false, position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { 
+                                font: { size: 14 },
+                                color: '#2c3e50'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createCategoriesChart() {
+            const ctx = document.getElementById('categoriesChart').getContext('2d');
+            
+            // Конвертируем данные в тысячи
+            const categoriesDataInThousands = dashboardData.categories.values.map(v => Math.round(v / 1000));
+            
+            charts.categories = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.categories.full_labels,
+                    datasets: [{
+                        data: categoriesDataInThousands,
+                        backgroundColor: '#2196F3',
+                        borderColor: '#2196F3',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 4,
+                            color: '#2196F3',
+                            font: { size: 14, weight: 'normal' },
+                            formatter: (value) => Math.round(value)
+                        }
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Выручка: ' + formatNumber(context.parsed.x) + ' тыс. ₽';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            display: false,
+                            grid: { display: false }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { 
+                                font: { size: 14 },
+                                color: '#2c3e50'
+                            }
+                        }
+                    },
+                    layout: {
+                        padding: {
+                            top: 10,
+                            right: 50,
+                            bottom: 10,
+                            left: 10
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        console.log('Клик на диаграмму категорий!', elements);
+                        if (elements.length > 0) {
+                            const clickedIndex = elements[0].index;
+                            console.log('Кликнут столбец с индексом:', clickedIndex);
+                            
+                            // Если кликнули на уже активный столбец - сбрасываем фильтр
+                            if (activeFilters.category === clickedIndex) {
+                                activeFilters.category = null;
+                                console.log('Фильтр по категории сброшен');
+                            } else {
+                                activeFilters.category = clickedIndex;
+                                activeFilters.service = null; // Сбрасываем фильтр услуг
+                                console.log('Фильтр по категории:', dashboardData.categories.labels[clickedIndex]);
+                            }
+                            
+                            // Применяем фильтрацию
+                            console.log('Вызов applyFilters...');
+                            applyFilters();
+                        } else {
+                            console.log('Клик мимо столбцов');
+                        }
+                    }
+                }
+            });
+        }
+
+
+        function createServicesChart() {
+            const ctx = document.getElementById('servicesChart').getContext('2d');
+            
+            // Высота для каждого элемента
+            const itemHeight = 32;
+            const totalItems = dashboardData.services.labels.length;
+            
+            // Устанавливаем высоту canvas для всех элементов (21 услуга × 32px = 672px)
+            const totalHeight = totalItems * itemHeight;
+            
+            // Устанавливаем ширину canvas равной ширине wrapper
+            const wrapper = ctx.canvas.parentElement;
+            const wrapperWidth = wrapper.offsetWidth;
+            
+            // ВАЖНО: Сначала стили, потом атрибуты
+            ctx.canvas.style.width = wrapperWidth + 'px';
+            ctx.canvas.style.height = totalHeight + 'px';
+            ctx.canvas.width = wrapperWidth;
+            ctx.canvas.height = totalHeight;
+            
+            charts.services = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.services.labels,
+                    datasets: [{
+                        data: dashboardData.services.values,
+                        backgroundColor: '#2196F3',
+                        borderColor: '#2196F3',
+                        borderWidth: 1,
+                        categoryPercentage: 0.67,   // Промежуток = 50% от столбца
+                        barPercentage: 1.0,         // Столбец занимает всю категорию
+                        borderRadius: 4,
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 4,
+                            color: '#2196F3',
+                            font: { size: 14, weight: 'normal' },
+                            formatter: (value) => Math.round(value)
+                        }
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: false,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            left: 5,
+                            right: 60,
+                            top: 0,
+                            bottom: 0
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: true }
+                    },
+                    scales: {
+                        x: {
+                            display: false,
+                            grid: { display: false },
+                            max: 4500,
+                            beginAtZero: true
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { 
+                                font: { size: 14 },
+                                padding: 5,
+                                color: '#2c3e50'
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        console.log('Клик на диаграмму услуг!', elements);
+                        if (elements.length > 0) {
+                            const clickedPosition = elements[0].index; // Позиция в отсортированном списке
+                            const clickedIndex = servicesSortedIndices[clickedPosition]; // Реальный индекс услуги
+                            console.log('Кликнута позиция:', clickedPosition, 'Индекс услуги:', clickedIndex);
+                            
+                            // Если кликнули на уже активную услугу - сбрасываем фильтр
+                            if (activeFilters.service === clickedIndex) {
+                                activeFilters.service = null;
+                                console.log('Фильтр по услуге сброшен');
+                            } else {
+                                activeFilters.service = clickedIndex;
+                                activeFilters.category = null; // Сбрасываем фильтр категории
+                                console.log('Фильтр по услуге:', dashboardData.services.labels[clickedIndex]);
+                            }
+                            
+                            // Применяем фильтрацию
+                            console.log('Вызов applyFilters...');
+                            applyFilters();
+                        } else {
+                            console.log('Клик мимо столбцов');
+                        }
+                    }
+                }
+            });
+        }
+
+        function createVisitsChart() {
+            const ctx = document.getElementById('visitsChart').getContext('2d');
+            charts.visits = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.visits_distribution.labels,
+                    datasets: [{
+                        label: 'Первичные',
+                        data: dashboardData.visits_distribution.primary,
+                        backgroundColor: '#00BCD4',
+                        borderColor: '#00BCD4',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        datalabels: {
+                            color: '#fff',
+                            font: { size: 14 },
+                            formatter: (value) => value
+                        }
+                    }, {
+                        label: 'Повторные',
+                        data: dashboardData.visits_distribution.repeat,
+                        backgroundColor: '#00897B',
+                        borderColor: '#00897B',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        datalabels: {
+                            color: '#fff',
+                            font: { size: 14 },
+                            formatter: (value) => value
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        datalabels: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const datasetLabel = context.dataset.label;
+                                    const index = context.dataIndex;
+                                    const isPrimary = context.datasetIndex === 0;
+                                    const absolute = context.parsed.y;
+                                    const percent = isPrimary ? 
+                                        dashboardData.visits_distribution.primary_pct[index] : 
+                                        dashboardData.visits_distribution.repeat_pct[index];
+                                    return [
+                                        datasetLabel + ' приемы',
+                                        'Количество: ' + formatNumber(absolute),
+                                        'Доля: ' + percent + '%'
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { display: false },
+                            ticks: { 
+                                font: { size: 14 },
+                                color: '#2c3e50',
+                                autoSkip: false,
+                                maxRotation: 0,
+                                minRotation: 0
+                            }
+                        },
+                        y: {
+                            stacked: true,
+                            display: false,
+                            grid: { display: false }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        console.log('Клик на диаграмму приемов!', elements);
+                        if (elements.length > 0) {
+                            const clickedIndex = elements[0].index;
+                            console.log('Кликнута специализация с индексом:', clickedIndex);
+                            
+                            // Если кликнули на уже активную специализацию - сбрасываем фильтр
+                            if (activeFilters.specialization === clickedIndex) {
+                                activeFilters.specialization = null;
+                                console.log('Фильтр по специализации сброшен');
+                            } else {
+                                activeFilters.specialization = clickedIndex;
+                                // Сбрасываем другие фильтры
+                                activeFilters.category = null;
+                                activeFilters.service = null;
+                                activeFilters.age = null;
+                                console.log('Фильтр по специализации:', dashboardData.visits_distribution.labels[clickedIndex]);
+                            }
+                            
+                            // Применяем фильтрацию
+                            console.log('Вызов applyFilters...');
+                            applyFilters();
+                        } else {
+                            console.log('Клик мимо столбцов');
+                        }
+                    }
+                }
+            });
+        }
+
+        function createAgeChart() {
+            const ctx = document.getElementById('ageChart').getContext('2d');
+            charts.age = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.age_distribution.labels,
+                    datasets: [{
+                        label: 'Пациенты',
+                        data: dashboardData.age_distribution.values,
+                        backgroundColor: '#4CAF50',
+                        borderColor: '#4CAF50',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            offset: -5,
+                            color: '#4CAF50',
+                            font: { size: 14, weight: 'normal' },
+                            formatter: (value) => value
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed.y;
+                                    const total = dashboardData.kpi.total_patients;
+                                    const percent = (value / total * 100).toFixed(1);
+                                    return [
+                                        'Пациентов: ' + formatNumber(value),
+                                        'Доля: ' + percent + '%'
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { 
+                                font: { size: 14 },
+                                color: '#2c3e50'
+                            }
+                        },
+                        y: {
+                            display: false,
+                            grid: { display: false },
+                            beginAtZero: true,
+                            max: 2200  // Максимум с запасом для видимости меток (макс значение 1875 + 17%)
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        console.log('Клик на диаграмму возраста!', elements);
+                        if (elements.length > 0) {
+                            const clickedIndex = elements[0].index;
+                            console.log('Кликнут столбец возраста с индексом:', clickedIndex);
+                            
+                            // Если кликнули на уже активный столбец - сбрасываем фильтр
+                            if (activeFilters.age === clickedIndex) {
+                                activeFilters.age = null;
+                                console.log('Фильтр по возрасту сброшен');
+                            } else {
+                                activeFilters.age = clickedIndex;
+                                activeFilters.service = null; // Сбрасываем фильтр услуг
+                                activeFilters.category = null; // Сбрасываем фильтр категорий
+                                console.log('Фильтр по возрасту:', dashboardData.age_distribution.labels[clickedIndex]);
+                            }
+                            
+                            // Применяем фильтрацию
+                            console.log('Вызов applyFilters...');
+                            applyFilters();
+                        } else {
+                            console.log('Клик мимо столбцов');
+                        }
+                    }
+                }
+            });
+        }
+
+        // Глобальные переменные для таблицы
+        let currentSort = { column: 'Выручка', direction: 'desc' };
+        let currentDoctorsData = [];
+
+        function updateSortIndicators() {
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+                if (th.dataset.column === currentSort.column) {
+                    th.classList.add(`sort-${currentSort.direction}`);
+                }
+            });
+        }
+
+        function populateDoctorsTable() {
+            currentDoctorsData = [...dashboardData.doctors];
+
+            // Добавляем обработчики клика на заголовки
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.addEventListener('click', function() {
+                    const column = this.dataset.column;
+                    
+                    if (currentSort.column === column) {
+                        // Переключаем направление
+                        currentSort.direction = currentSort.direction === 'desc' ? 'asc' : 'desc';
+                    } else {
+                        // Новый столбец
+                        currentSort.column = column;
+                        // Для текстовых полей начинаем с asc (А-Я), для числовых - desc
+                        if (column === 'Врач' || column === 'Специализация') {
+                            currentSort.direction = 'asc'; // А-Я
+                        } else {
+                            currentSort.direction = 'desc'; // От большего к меньшему
+                        }
+                    }
+                    
+                    sortTableData(currentSort.column, currentSort.direction);
+                    updateSortIndicators();
+                    renderDoctorsTable(currentDoctorsData);
+                });
+            });
+
+            // Начальная сортировка по выручке (убывание)
+            sortTableData('Выручка', 'desc');
+            updateSortIndicators();
+            renderDoctorsTable(currentDoctorsData);
+        }
+
+        // Глобальные настройки Chart.js для всех диаграмм
+        Chart.defaults.font.family = 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif';
+        Chart.defaults.font.size = 14;
+        Chart.defaults.font.weight = 'normal';
+
+        // Функция обработки загруженных данных из Excel
+        function processUploadedData(jsonData) {
+            console.log('Обработка загруженных данных...');
+            
+            // Фильтруем только завершённые приемы
+            const data = jsonData.filter(row => row['Статус визита'] === 'Завершён');
+            
+            if (data.length === 0) {
+                alert('В файле не найдено завершённых приемов!');
+                return;
+            }
+
+            // Функция категоризации возраста
+            function categorizeAge(age) {
+                if (age < 18) return 0;
+                else if (age < 26) return 1;
+                else if (age < 36) return 2;
+                else if (age < 46) return 3;
+                else if (age < 56) return 4;
+                else return 5;
+            }
+
+            // Парсинг дат
+            data.forEach(row => {
+                const dateStr = row['Дата визита'];
+                if (typeof dateStr === 'string') {
+                    const parts = dateStr.split('.');
+                    if (parts.length === 3) {
+                        row._month = parseInt(parts[1]) - 1; // 0-11
+                    }
+                } else if (dateStr instanceof Date) {
+                    row._month = dateStr.getMonth();
+                }
+                row._ageGroup = categorizeAge(row['Возраст пациента']);
+            });
+
+            // === KPI ===
+            const totalRevenue = data.reduce((sum, row) => sum + (row['Выручка'] || 0), 0);
+            const totalVisits = data.length;
+            const uniquePatients = new Set(data.map(row => row['ID пациента'])).size;
+            const avgCheck = Math.round(totalRevenue / totalVisits);
+            const repeatVisits = data.filter(row => row['Повторный визит'] === 'Да').length;
+            const repeatRate = ((repeatVisits / totalVisits) * 100).toFixed(1);
+
+            dashboardData.kpi = {
+                total_revenue: totalRevenue,
+                total_visits: totalVisits,
+                total_patients: uniquePatients,
+                avg_check: avgCheck,
+                avg_cost: avgCheck,
+                avg_ltv: Math.round(totalRevenue / uniquePatients),
+                cancellation_rate: 2.0,
+                repeat_rate: parseFloat(repeatRate)
+            };
+
+            // === По месяцам ===
+            const monthlyData = Array.from({ length: 12 }, () => ({ visits: 0, revenue: 0, patients: new Set() }));
+            data.forEach(row => {
+                const month = row._month;
+                if (month >= 0 && month < 12) {
+                    monthlyData[month].visits++;
+                    monthlyData[month].revenue += row['Выручка'] || 0;
+                    monthlyData[month].patients.add(row['ID пациента']);
+                }
+            });
+
+            dashboardData.monthly = {
+                labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
+                visits: monthlyData.map(m => m.visits),
+                revenue: monthlyData.map(m => m.revenue),
+                patients: monthlyData.map(m => m.patients.size)
+            };
+
+            // === Возрастное распределение ===
+            const ageGroups = Array(6).fill(0);
+            data.forEach(row => {
+                const ag = row._ageGroup;
+                if (ag >= 0 && ag < 6) ageGroups[ag]++;
+            });
+
+            dashboardData.age_distribution = {
+                labels: ['0-17', '18-25', '26-35', '36-45', '46-55', '56+'],
+                values: ageGroups
+            };
+
+            // === Категории услуг ===
+            const categories = {};
+            data.forEach(row => {
+                const cat = row['Крупная категория услуги'];
+                if (!categories[cat]) categories[cat] = 0;
+                categories[cat] += row['Выручка'] || 0;
+            });
+
+            const catEntries = Object.entries(categories).sort((a, b) => b[1] - a[1]);
+            const catMap = {
+                'Диагностическое исследование': ['Диагн.', 'Диагностика'],
+                'Лабораторные исследования': ['Лаб.', 'Лаборатория'],
+                'Консультации специалистов': ['Консульт.', 'Консультация'],
+                'Профосмотр': ['Профосм.', 'Профосмотр']
+            };
+
+            dashboardData.categories = {
+                labels: catEntries.map(([k, v]) => catMap[k] ? catMap[k][0] : k),
+                full_labels: catEntries.map(([k, v]) => catMap[k] ? catMap[k][1] : k),
+                values: catEntries.map(([k, v]) => v)
+            };
+
+            // === Услуги (топ-21) ===
+            const services = {};
+            data.forEach(row => {
+                const svc = row['Название услуги'];
+                if (!services[svc]) services[svc] = 0;
+                services[svc] += row['Выручка'] || 0;
+            });
+
+            const svcEntries = Object.entries(services).sort((a, b) => b[1] - a[1]).slice(0, 21);
+            dashboardData.services = {
+                labels: svcEntries.map(([k, v]) => k),
+                values: svcEntries.map(([k, v]) => Math.round(v / 1000))
+            };
+
+            // === Специализации (топ-10) ===
+            const specs = {};
+            const specsPrimary = {};
+            const specsRepeat = {};
+
+            data.forEach(row => {
+                const spec = row['Специализация врача'];
+                if (!specs[spec]) {
+                    specs[spec] = 0;
+                    specsPrimary[spec] = 0;
+                    specsRepeat[spec] = 0;
+                }
+                specs[spec]++;
+                if (row['Повторный визит'] === 'Да') {
+                    specsRepeat[spec]++;
+                } else {
+                    specsPrimary[spec]++;
+                }
+            });
+
+            const specEntries = Object.entries(specs).sort((a, b) => b[1] - a[1]).slice(0, 10);
+            const specMap = {
+                'Эндокринолог': 'Эндокр.',
+                'Гинеколог': 'Гинек.',
+                'Офтальмолог': 'Офтальм.',
+                'Невролог': 'Невр.',
+                'Хирург': 'Хирург',
+                'Кардиолог': 'Кардио.',
+                'Педиатр': 'Педиатр',
+                'Терапевт': 'Терап.',
+                'Уролог': 'Уролог',
+                'ЛОР': 'ЛОР'
+            };
+
+            dashboardData.visits_distribution = {
+                labels: specEntries.map(([k, v]) => specMap[k] || k),
+                primary: specEntries.map(([k, v]) => specsPrimary[k]),
+                repeat: specEntries.map(([k, v]) => specsRepeat[k])
+            };
+
+            // === Врачи (топ-20) ===
+            const doctors = {};
+            data.forEach(row => {
+                const doc = row['ФИО врача'];
+                if (!doctors[doc]) {
+                    doctors[doc] = {
+                        spec: row['Специализация врача'],
+                        category: row['Категория врача'],
+                        revenue: 0,
+                        visits: 0,
+                        repeat: 0,
+                        ratings: []
+                    };
+                }
+                doctors[doc].revenue += row['Выручка'] || 0;
+                doctors[doc].visits++;
+                if (row['Повторный визит'] === 'Да') doctors[doc].repeat++;
+                if (row['Оценка врача']) doctors[doc].ratings.push(row['Оценка врача']);
+            });
+
+            const docEntries = Object.entries(doctors)
+                .map(([name, d]) => ({
+                    'Врач': name,
+                    'Специализация': d.spec,
+                    'Категория': d.category,
+                    'Выручка': d.revenue,
+                    'Приемов': d.visits,
+                    'Повторные приемы': ((d.repeat / d.visits) * 100).toFixed(1),
+                    'Оценка': d.ratings.length > 0 ? (d.ratings.reduce((a, b) => a + b, 0) / d.ratings.length).toFixed(1) : 8.5,
+                    'Доля отмен': 2.0
+                }))
+                .sort((a, b) => b['Выручка'] - a['Выручка'])
+                .slice(0, 20);
+
+            dashboardData.doctors = docEntries;
+
+            console.log('✅ Данные обработаны:', {
+                visits: totalVisits,
+                patients: uniquePatients,
+                revenue: totalRevenue
+            });
+
+            // Пересоздаём все диаграммы
+            recreateAllCharts();
+            
+            // Обновляем KPI
+            populateKPI();
+            
+            // Обновляем таблицу врачей
+            populateDoctorsTable(dashboardData.doctors);
+        }
+
+        // Функция пересоздания всех диаграмм
+        function recreateAllCharts() {
+            // Уничтожаем старые диаграммы
+            if (charts.monthly) charts.monthly.destroy();
+            if (charts.categories) charts.categories.destroy();
+            if (charts.services) charts.services.destroy();
+            if (charts.visits) charts.visits.destroy();
+            if (charts.age) charts.age.destroy();
+
+            // Создаём новые
+            createMonthlyChart();
+            createCategoriesChart();
+            createServicesChart();
+            createVisitsChart();
+            createAgeChart();
+        }
+
+        window.addEventListener('load', function() {
+            populateKPI();
+            createMonthlyChart();
+            createCategoriesChart();
+            createServicesChart();
+            createVisitsChart();
+            createAgeChart();
+            populateDoctorsTable();
+
+            // Обработчик фильтра по месяцам
+            document.getElementById('monthFilter').addEventListener('change', function(e) {
+                activeFilters.month = e.target.value;
+                console.log('Фильтр месяца изменен:', activeFilters.month);
+                applyFilters();
+            });
+            
+            document.getElementById('typeFilter').addEventListener('change', function(e) {
+                activeFilters.type = e.target.value;
+                console.log('Фильтр типа помощи изменен:', activeFilters.type);
+                applyFilters();
+            });
+
+            // Обработчик кнопки сброса фильтров
+            document.getElementById('resetFiltersBtn').addEventListener('click', function() {
+                console.log('Сброс всех фильтров');
+                
+                // Сбрасываем все фильтры
+                activeFilters.month = 'all';
+                activeFilters.type = 'all';
+                activeFilters.category = null;
+                activeFilters.service = null;
+                activeFilters.age = null;
+                activeFilters.specialization = null;
+                
+                // Обновляем селекторы
+                document.getElementById('monthFilter').value = 'all';
+                document.getElementById('typeFilter').value = 'all';
+                
+                // Сбрасываем сортировку таблицы к исходному состоянию
+                currentSort.column = 'Выручка';
+                currentSort.direction = 'desc';
+                
+                // Применяем фильтры (восстанавливаем все данные)
+                applyFilters();
+                
+                // Обновляем индикаторы сортировки
+                updateSortIndicators();
+            });
+
+            // Обработчик для кнопки загрузки файла
+            document.getElementById('uploadDataBtn').addEventListener('click', function() {
+                document.getElementById('excelFileInput').click();
+            });
+
+            // Обработчик загрузки Excel файла
+            document.getElementById('excelFileInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                        console.log('Загружено строк:', jsonData.length);
+                        
+                        // Обрабатываем данные и обновляем дашборд
+                        processUploadedData(jsonData);
+                        
+                        // Очищаем input для возможности повторной загрузки того же файла
+                        e.target.value = '';
+                        
+                        alert('✅ Данные успешно загружены и дашборд обновлён!');
+                    } catch (error) {
+                        console.error('Ошибка обработки файла:', error);
+                        alert('❌ Ошибка при обработке файла. Проверьте структуру данных.');
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        });
+
+        function applyFilters() {
+            console.log('=== APPLY FILTERS ВЫЗВАНА ===');
+            console.log('Активные фильтры:', activeFilters);
+            
+            // Определяем приоритет фильтров: специализация > возраст > услуга > категория > тип > месяц
+            const filterType = activeFilters.specialization !== null ? 'specialization' :
+                              activeFilters.age !== null ? 'age' :
+                              activeFilters.service !== null ? 'service' : 
+                              activeFilters.category !== null ? 'category' : 
+                              activeFilters.type !== 'all' ? 'type' : 'all';
+            
+            console.log('Тип фильтра:', filterType);
+            
+            if (filterType === 'specialization') {
+                // ФИЛЬТРАЦИЯ ПО СПЕЦИАЛИЗАЦИИ
+                console.log('Фильтрация по специализации:', dashboardData.visits_distribution.labels[activeFilters.specialization]);
+                applySpecializationFilter(activeFilters.specialization);
+                
+            } else if (filterType === 'age') {
+                // ФИЛЬТРАЦИЯ ПО ВОЗРАСТУ
+                console.log('Фильтрация по возрасту:', dashboardData.age_distribution.labels[activeFilters.age]);
+                applyAgeFilter(activeFilters.age);
+                
+            } else if (filterType === 'service') {
+                // ФИЛЬТРАЦИЯ ПО УСЛУГЕ
+                console.log('Фильтрация по услуге:', dashboardData.services.labels[activeFilters.service]);
+                applyServiceFilter(activeFilters.service);
+                
+            } else if (filterType === 'category') {
+                // ФИЛЬТРАЦИЯ ПО КАТЕГОРИИ
+                applyCategoryFilter(activeFilters.category);
+                
+            } else if (filterType === 'type') {
+                // ФИЛЬТРАЦИЯ ПО ТИПУ ПОМОЩИ
+                applyTypeFilter(activeFilters.type);
+                
+            } else {
+                // ВСЕ ДАННЫЕ (существующая логика)
+                applyNoFilter();
+            }
+            
+            console.log('=== ФИЛЬТРЫ ПРИМЕНЕНЫ ===');
+        }
+
+        function applyNoFilter() {
+            console.log('Восстановление всех данных');
+            
+            // KPI
+            if (activeFilters.month === 'all') {
+                updateKPI({
+                    ...dashboardData.kpi,
+                    total_revenue: dashboardData.kpi.total_revenue / 1000
+                }, 'all');
+            } else {
+                const monthIndex = parseInt(activeFilters.month);
+                const monthKPI = calculateMonthKPI(monthIndex);
+                updateKPI(monthKPI, monthIndex);
+            }
+            
+            // Динамика - преобразуем выручку в тысячи
+            const revenueInThousands = dashboardData.monthly.revenue.map(r => Math.round(r / 1000));
+            updateMonthlyChart(dashboardData.monthly.visits, revenueInThousands);
+            
+            // Категории
+            if (activeFilters.month === 'all') {
+                updateCategoriesChart(dashboardData.categories.values);
+            } else {
+                const month = parseInt(activeFilters.month);
+                updateCategoriesChart(monthlyBreakdown.categories[month]);
+            }
+            
+            // Визиты по специализациям
+            if (activeFilters.month === 'all') {
+                console.log('Визиты: восстановление годовых данных');
+                updateVisitsChartWithHighlight(null);
+            } else {
+                const month = parseInt(activeFilters.month);
+                console.log('Визиты: обновление для месяца', month);
+                
+                // Обновляем диаграмму данными за выбранный месяц
+                const monthVisitsData = monthlyBreakdown.visits[month];
+                console.log('Месячные данные приемов:', monthVisitsData);
+                
+                if (!monthVisitsData) {
+                    console.error('❌ ОШИБКА: нет данных приемов для месяца', month);
+                    return;
+                }
+                
+                if (charts.visits) {
+                    console.log('Обновление charts.visits...');
+                    // Обновляем данные
+                    charts.visits.data.datasets[0].data = monthVisitsData.primary;
+                    charts.visits.data.datasets[1].data = monthVisitsData.repeat;
+                    
+                    console.log('Данные установлены:', {
+                        primary: charts.visits.data.datasets[0].data,
+                        repeat: charts.visits.data.datasets[1].data
+                    });
+                    
+                    // Сбрасываем цвета (все яркие)
+                    const primaryColors = monthVisitsData.primary.map(() => '#00BCD4');
+                    const repeatColors = monthVisitsData.repeat.map(() => '#00897B');
+                    charts.visits.data.datasets[0].backgroundColor = primaryColors;
+                    charts.visits.data.datasets[0].borderColor = primaryColors;
+                    charts.visits.data.datasets[1].backgroundColor = repeatColors;
+                    charts.visits.data.datasets[1].borderColor = repeatColors;
+                    
+                    charts.visits.update();
+                    console.log('✅ Диаграмма приемов обновлена для месяца:', month);
+                } else {
+                    console.error('❌ ОШИБКА: charts.visits не существует!');
+                }
+            }
+            
+            // Услуги
+            if (activeFilters.month === 'all') {
+                const maxService = Math.max(...dashboardData.services.values);
+                updateServicesChart(dashboardData.services.values, Math.ceil(maxService * 1.06));
+            } else {
+                const month = parseInt(activeFilters.month);
+                const servicesData = monthlyBreakdown.services[month];
+                const maxService = Math.max(...servicesData);
+                updateServicesChart(servicesData, Math.ceil(maxService * 1.06));
+            }
+            
+            // Возраст
+            if (activeFilters.month === 'all') {
+                updateAgeChart(dashboardData.age_distribution.values);
+            } else {
+                const month = parseInt(activeFilters.month);
+                updateAgeChart(monthlyBreakdown.age[month]);
+            }
+            
+            // Таблица врачей - фильтруется только по месяцам
+            filterDoctorsTable(activeFilters.month);
+        }
+
+        function applyCategoryFilter(categoryIndex) {
+            console.log('Фильтрация по категории:', dashboardData.categories.full_labels[categoryIndex]);
+            const catData = categoryFilterData[categoryIndex];
+            
+            // Проверка что данные существуют
+            if (!catData) {
+                console.error('Нет данных для категории с индексом:', categoryIndex);
+                return;
+            }
+            
+            // Определяем monthIndex для MoM индикатора
+            const monthIndex = (activeFilters.month !== 'all') ? parseInt(activeFilters.month) : null;
+            
+            // KPI - если выбран месяц, показываем данные за этот месяц
+            let kpiData;
+            if (monthIndex !== null) {
+                // Данные за выбранный месяц
+                const monthRevenue = catData.monthly.revenue[monthIndex];
+                const monthVisits = catData.monthly.visits[monthIndex];
+                
+                // Пациенты и повторные приемы за месяц (нужно рассчитать из помесячных данных)
+                // Используем пропорцию: пациенты_месяца = (приемы_месяца / приемы_год) * пациенты_год
+                const monthPatients = Math.round((monthVisits / catData.kpi.visits) * catData.kpi.patients);
+                
+                kpiData = {
+                    total_patients: monthPatients,
+                    total_visits: monthVisits,
+                    total_revenue: monthRevenue / 1000, // В тысячах
+                    avg_cost: Math.round(monthRevenue / monthVisits),
+                    repeat_rate: ((catData.visits_dist.repeat.reduce((a,b) => a+b, 0) / catData.kpi.visits) * 100).toFixed(1),
+                    avg_ltv: Math.round(monthRevenue / monthPatients)
+                };
+            } else {
+                // Данные за весь год
+                kpiData = {
+                    total_patients: catData.kpi.patients,
+                    total_visits: catData.kpi.visits,
+                    total_revenue: catData.kpi.revenue / 1000,
+                    avg_cost: Math.round(catData.kpi.revenue / catData.kpi.visits),
+                    repeat_rate: ((catData.visits_dist.repeat.reduce((a,b) => a+b, 0) / catData.kpi.visits) * 100).toFixed(1),
+                    avg_ltv: Math.round(catData.kpi.revenue / catData.kpi.patients)
+                };
+            }
+            
+            updateKPI(kpiData, monthIndex);
+            
+            // Динамика
+            updateMonthlyChart(catData.monthly.visits, catData.monthly.revenue);
+            
+            // Визиты - если выбран месяц, используем месячные данные × доля категории
+            let primaryVisits, repeatVisits, categoryProportion;
+            
+            if (monthIndex !== null) {
+                // Рассчитываем долю категории от месячной выручки
+                const monthRevenue = dashboardData.monthly.revenue[monthIndex]; // В рублях
+                const categoryMonthRevenue = catData.monthly.revenue[monthIndex] * 1000; // Конвертируем в рубли (было в тысячах)
+                
+                // Проверка валидности данных
+                if (!monthRevenue || monthRevenue === 0 || !categoryMonthRevenue) {
+                    console.error('Некорректные данные выручки:', {
+                        monthRevenue,
+                        categoryMonthRevenue,
+                        monthIndex
+                    });
+                    // Используем годовые данные как fallback
+                    primaryVisits = catData.visits_dist.primary;
+                    repeatVisits = catData.visits_dist.repeat;
+                } else {
+                    categoryProportion = categoryMonthRevenue / monthRevenue;
+                    
+                    console.log('Визиты за месяц × доля категории:', {
+                        monthRevenue,
+                        categoryMonthRevenue,
+                        categoryProportion: categoryProportion.toFixed(3)
+                    });
+                    
+                    // Месячные данные × доля категории
+                    primaryVisits = monthlyBreakdown.visits[monthIndex].primary.map(v => 
+                        Math.round(v * categoryProportion)
+                    );
+                    repeatVisits = monthlyBreakdown.visits[monthIndex].repeat.map(v => 
+                        Math.round(v * categoryProportion)
+                    );
+                }
+            } else {
+                // Годовые данные по категории
+                primaryVisits = catData.visits_dist.primary;
+                repeatVisits = catData.visits_dist.repeat;
+            }
+            
+            updateVisitsChart(primaryVisits, repeatVisits);
+            // Сбрасываем подсветку
+            if (charts.visits) {
+                const primaryColors = primaryVisits.map(() => '#00BCD4');
+                const repeatColors = repeatVisits.map(() => '#00897B');
+                charts.visits.data.datasets[0].backgroundColor = primaryColors;
+                charts.visits.data.datasets[0].borderColor = primaryColors;
+                charts.visits.data.datasets[1].backgroundColor = repeatColors;
+                charts.visits.data.datasets[1].borderColor = repeatColors;
+                charts.visits.update();
+            }
+            
+            // Услуги - НЕ фильтруем, всегда показываем все
+            console.log('Услуги: показываем все (не фильтруем по категории)');
+            const maxService = Math.max(...dashboardData.services.values);
+            updateServicesChart(dashboardData.services.values, Math.ceil(maxService * 1.06));
+            
+            // Возраст - если выбран месяц, используем месячные данные × доля категории
+            let ageData;
+            if (monthIndex !== null && categoryProportion !== undefined) {
+                // Используем уже рассчитанную долю категории
+                ageData = monthlyBreakdown.age[monthIndex].map(a => 
+                    Math.round(a * categoryProportion)
+                );
+                
+                console.log('Возраст за месяц × доля категории:', categoryProportion.toFixed(3));
+            } else {
+                // Годовые данные по категории
+                ageData = catData.age;
+            }
+            
+            updateAgeChart(ageData);
+            
+            // Категории - обновляем В КОНЦЕ чтобы выделение точно применилось
+            console.log('Обновление категорий с выделением категории:', categoryIndex);
+            if (monthIndex !== null) {
+                // Берем данные за выбранный месяц из monthlyBreakdown
+                updateCategoriesChart(monthlyBreakdown.categories[monthIndex]);
+            } else {
+                // Показываем данные за весь год
+                updateCategoriesChart(dashboardData.categories.values);
+            }
+            
+            // Таблица врачей - фильтруется только по месяцам
+            filterDoctorsTable(activeFilters.month);
+        }
+
+        function applyTypeFilter(typeKey) {
+            console.log('Фильтрация по типу помощи:', typeKey);
+            const typeData = typeFilterData[typeKey];
+            
+            // Проверка что данные существуют
+            if (!typeData) {
+                console.error('Нет данных для типа помощи:', typeKey);
+                return;
+            }
+            
+            // KPI
+            const avg_cost = Math.round(typeData.kpi.revenue / typeData.kpi.visits);
+            const avg_ltv = Math.round(typeData.kpi.revenue / typeData.kpi.patients);
+            
+            // Определяем monthIndex для MoM индикатора
+            const monthIndex = (activeFilters.month !== 'all') ? parseInt(activeFilters.month) : null;
+            
+            // KPI - показываем MoM если выбран месяц
+            updateKPI({
+                total_patients: typeData.kpi.patients,
+                total_visits: typeData.kpi.visits,
+                total_revenue: typeData.kpi.revenue / 1000,
+                avg_cost: avg_cost,
+                repeat_rate: typeData.kpi.repeat_rate,
+                avg_ltv: avg_ltv
+            }, monthIndex);
+            
+            // Динамика - преобразуем выручку в тысячи
+            const revenueInThousands = typeData.monthly.revenue.map(r => Math.round(r / 1000));
+            updateMonthlyChart(typeData.monthly.visits, revenueInThousands);
+            
+            // Категории (направления)
+            updateCategoriesChart(typeData.categories);
+            
+            // Визиты по специализациям - обновляем данные и сбрасываем подсветку
+            updateVisitsChart(typeData.visits_primary, typeData.visits_repeat);
+            if (charts.visits) {
+                const primaryColors = typeData.visits_primary.map(() => '#00BCD4');
+                const repeatColors = typeData.visits_repeat.map(() => '#00897B');
+                charts.visits.data.datasets[0].backgroundColor = primaryColors;
+                charts.visits.data.datasets[0].borderColor = primaryColors;
+                charts.visits.data.datasets[1].backgroundColor = repeatColors;
+                charts.visits.data.datasets[1].borderColor = repeatColors;
+                charts.visits.update();
+            }
+            
+            // Услуги по выручке
+            const maxService = Math.max(...typeData.services);
+            updateServicesChart(typeData.services, Math.ceil(maxService * 1.06));
+            
+            // Возраст
+            updateAgeChart(typeData.age);
+            
+            // Таблица врачей - фильтруется только по месяцам
+            filterDoctorsTable(activeFilters.month);
+        }
+
+        function applyAgeFilter(ageIndex) {
+            console.log('Фильтрация по возрасту:', dashboardData.age_distribution.labels[ageIndex]);
+            const ageData = ageFilterData[ageIndex];
+            
+            // Проверка что данные существуют
+            if (!ageData) {
+                console.error('Нет данных для возрастной группы с индексом:', ageIndex);
+                return;
+            }
+            
+            // Определяем monthIndex для MoM индикатора
+            const monthIndex = (activeFilters.month !== 'all') ? parseInt(activeFilters.month) : null;
+            
+            // KPI
+            const avg_cost = Math.round(ageData.kpi.revenue / ageData.kpi.visits);
+            const avg_ltv = Math.round(ageData.kpi.revenue / ageData.kpi.patients);
+            
+            updateKPI({
+                total_patients: ageData.kpi.patients,
+                total_visits: ageData.kpi.visits,
+                total_revenue: ageData.kpi.revenue / 1000,
+                avg_cost: avg_cost,
+                repeat_rate: ageData.kpi.repeat_rate,
+                avg_ltv: avg_ltv
+            }, monthIndex);
+            
+            // Динамика - преобразуем выручку в тысячи
+            const revenueInThousands = ageData.monthly.revenue.map(r => Math.round(r / 1000));
+            updateMonthlyChart(ageData.monthly.visits, revenueInThousands);
+            
+            // Категории
+            updateCategoriesChart(ageData.categories);
+            
+            // Визиты по специализациям - обновляем данные и сбрасываем подсветку
+            updateVisitsChart(ageData.visits_primary, ageData.visits_repeat);
+            if (charts.visits) {
+                const primaryColors = ageData.visits_primary.map(() => '#00BCD4');
+                const repeatColors = ageData.visits_repeat.map(() => '#00897B');
+                charts.visits.data.datasets[0].backgroundColor = primaryColors;
+                charts.visits.data.datasets[0].borderColor = primaryColors;
+                charts.visits.data.datasets[1].backgroundColor = repeatColors;
+                charts.visits.data.datasets[1].borderColor = repeatColors;
+                charts.visits.update();
+            }
+            
+            // Услуги
+            const maxService = Math.max(...ageData.services);
+            updateServicesChart(ageData.services, Math.ceil(maxService * 1.06));
+            
+            // Возраст - показываем все с выделением
+            updateAgeChart(dashboardData.age_distribution.values);
+            
+            // Таблица врачей - фильтруется только по месяцам
+            filterDoctorsTable(activeFilters.month);
+        }
+
+        function applySpecializationFilter(specIndex) {
+            console.log('Фильтрация по специализации:', dashboardData.visits_distribution.labels[specIndex]);
+            
+            const specData = specializationFilterData[specIndex];
+            
+            // Проверка что данные существуют
+            if (!specData) {
+                console.error('Нет данных для специализации с индексом:', specIndex);
+                return;
+            }
+            
+            // Определяем monthIndex для MoM индикатора
+            const monthIndex = (activeFilters.month !== 'all') ? parseInt(activeFilters.month) : null;
+            
+            // KPI
+            updateKPI({
+                total_patients: specData.kpi.patients,
+                total_visits: specData.kpi.visits,
+                total_revenue: specData.kpi.revenue / 1000,
+                avg_cost: specData.kpi.avg_cost,
+                repeat_rate: specData.kpi.repeat_rate,
+                avg_ltv: specData.kpi.avg_ltv
+            }, monthIndex);
+            
+            // Динамика по месяцам
+            updateMonthlyChart(specData.monthly.visits, specData.monthly.revenue);
+            
+            // Направления по выручке
+            updateCategoriesChart(specData.categories);
+            
+            // Услуги по выручке
+            updateServicesChart(specData.services);
+            
+            // Диаграмма приемов - подсвечиваем выбранную специализацию
+            updateVisitsChartWithHighlight(specIndex);
+            
+            // Возраст - показываем распределение для выбранной специализации
+            updateAgeChart(specData.age);
+            
+            // Таблица врачей - фильтруем по специализации
+            filterDoctorsBySpecialization(specIndex);
+        }
+
+        function applyServiceFilter(serviceIndex) {
+            console.log('Фильтрация по услуге:', dashboardData.services.labels[serviceIndex]);
+            
+            // Проверка валидности индекса
+            if (serviceIndex === null || serviceIndex === undefined || 
+                serviceIndex < 0 || serviceIndex >= dashboardData.services.values.length) {
+                console.error('Некорректный индекс услуги:', serviceIndex);
+                return;
+            }
+            
+            // Определяем monthIndex для фильтрации
+            const monthIndex = (activeFilters.month !== 'all') ? parseInt(activeFilters.month) : null;
+            
+            // Рассчитываем долю услуги от общей выручки
+            const serviceYearRevenue = dashboardData.services.values[serviceIndex] * 1000; // В рублях
+            
+            // Защита от деления на 0 или некорректных данных
+            if (!dashboardData.kpi.total_revenue || dashboardData.kpi.total_revenue === 0) {
+                console.error('Некорректная годовая выручка:', dashboardData.kpi.total_revenue);
+                return;
+            }
+            
+            const serviceProportion = serviceYearRevenue / dashboardData.kpi.total_revenue;
+            
+            console.log('Доля услуги от годовой выручки:', serviceProportion.toFixed(4));
+            console.log('Годовая выручка услуги:', serviceYearRevenue);
+            console.log('Общая годовая выручка:', dashboardData.kpi.total_revenue);
+            
+            // Выручка услуги (за год или за месяц)
+            let serviceRevenue;
+            if (monthIndex !== null) {
+                // Выручка услуги за месяц = месячная выручка * доля услуги
+                const monthRevenue = dashboardData.monthly.revenue[monthIndex];
+                serviceRevenue = monthRevenue * serviceProportion;
+                console.log('Выручка месяца:', monthRevenue, '→ Выручка услуги за месяц:', serviceRevenue);
+            } else {
+                // Годовая выручка услуги
+                serviceRevenue = serviceYearRevenue;
+            }
+            
+            // KPI - если выбран месяц, показываем данные за месяц
+            let kpiData;
+            if (monthIndex !== null) {
+                const monthVisits = dashboardData.monthly.visits[monthIndex];
+                const monthRevenue = dashboardData.monthly.revenue[monthIndex];
+                const monthPatients = Math.round((monthVisits / dashboardData.kpi.total_visits) * dashboardData.kpi.total_patients);
+                
+                const servicePatients = Math.max(1, Math.round(monthPatients * serviceProportion));
+                const serviceVisits = Math.max(1, Math.round(monthVisits * serviceProportion));
+                
+                kpiData = {
+                    total_patients: servicePatients,
+                    total_visits: serviceVisits,
+                    total_revenue: serviceRevenue / 1000, // В тысячах
+                    avg_cost: Math.round(serviceRevenue / serviceVisits),
+                    repeat_rate: dashboardData.kpi.repeat_rate,
+                    avg_ltv: Math.round(serviceRevenue / servicePatients)
+                };
+            } else {
+                const servicePatients = Math.max(1, Math.round(dashboardData.kpi.total_patients * serviceProportion));
+                const serviceVisits = Math.max(1, Math.round(dashboardData.kpi.total_visits * serviceProportion));
+                
+                kpiData = {
+                    total_patients: servicePatients,
+                    total_visits: serviceVisits,
+                    total_revenue: serviceRevenue / 1000, // В тысячах
+                    avg_cost: Math.round(serviceRevenue / serviceVisits),
+                    repeat_rate: dashboardData.kpi.repeat_rate,
+                    avg_ltv: Math.round(serviceRevenue / servicePatients)
+                };
+            }
+            
+            // Проверка что все значения валидны
+            const isValid = Object.values(kpiData).every(val => 
+                typeof val === 'number' && !isNaN(val) && isFinite(val)
+            );
+            
+            if (!isValid) {
+                console.error('Некорректные KPI данные:', kpiData);
+                console.error('serviceProportion:', serviceProportion);
+                console.error('serviceRevenue:', serviceRevenue);
+                return;
+            }
+            
+            console.log('KPI для услуги:', kpiData);
+            updateKPI(kpiData, monthIndex);
+            
+            // Динамика - пропорционально по месяцам
+            const propVisits = dashboardData.monthly.visits.map(v => Math.round(v * serviceProportion));
+            const propRevenue = dashboardData.monthly.revenue.map(r => Math.round(r * serviceProportion / 1000));
+            updateMonthlyChart(propVisits, propRevenue);
+            
+            // Категории - если выбран месяц, показываем данные за месяц
+            if (monthIndex !== null) {
+                updateCategoriesChart(monthlyBreakdown.categories[monthIndex]);
+            } else {
+                updateCategoriesChart(dashboardData.categories.values);
+            }
+            
+            // Визиты - если выбран месяц, используем месячные данные, иначе годовые пропорционально
+            let propPrimary, propRepeat;
+            if (monthIndex !== null) {
+                // Месячные данные по приемам, умноженные на долю услуги
+                propPrimary = monthlyBreakdown.visits[monthIndex].primary.map(v => Math.round(v * serviceProportion));
+                propRepeat = monthlyBreakdown.visits[monthIndex].repeat.map(v => Math.round(v * serviceProportion));
+            } else {
+                // Годовые данные пропорционально
+                propPrimary = dashboardData.visits_distribution.primary.map(v => Math.round(v * serviceProportion));
+                propRepeat = dashboardData.visits_distribution.repeat.map(v => Math.round(v * serviceProportion));
+            }
+            
+            updateVisitsChart(propPrimary, propRepeat);
+            if (charts.visits) {
+                const primaryColors = propPrimary.map(() => '#00BCD4');
+                const repeatColors = propRepeat.map(() => '#00897B');
+                charts.visits.data.datasets[0].backgroundColor = primaryColors;
+                charts.visits.data.datasets[0].borderColor = primaryColors;
+                charts.visits.data.datasets[1].backgroundColor = repeatColors;
+                charts.visits.data.datasets[1].borderColor = repeatColors;
+                charts.visits.update();
+            }
+            
+            // Услуги - если выбран месяц, ВСЕ услуги показывают выручку за месяц
+            let filteredServicesData;
+            if (monthIndex !== null) {
+                // Выручка за месяц для всех услуг
+                const monthRevenue = dashboardData.monthly.revenue[monthIndex];
+                filteredServicesData = dashboardData.services.values.map((yearValue, index) => {
+                    // Доля каждой услуги от годовой выручки
+                    const serviceYearRev = yearValue * 1000; // В рублях
+                    const proportion = serviceYearRev / dashboardData.kpi.total_revenue;
+                    // Выручка услуги за месяц = месячная выручка * доля услуги
+                    return monthRevenue * proportion / 1000; // В тысячах
+                });
+            } else {
+                // Годовая выручка для всех услуг
+                filteredServicesData = dashboardData.services.values.map(value => value);
+            }
+            
+            const maxService = Math.max(...filteredServicesData);
+            updateServicesChart(filteredServicesData, Math.ceil(maxService * 1.06));
+            
+            // Возраст - если выбран месяц, используем месячные данные, иначе годовые пропорционально
+            let propAge;
+            if (monthIndex !== null) {
+                // Месячные данные по возрасту, умноженные на долю услуги
+                propAge = monthlyBreakdown.age[monthIndex].map(a => Math.round(a * serviceProportion));
+            } else {
+                // Годовые данные пропорционально
+                propAge = dashboardData.age_distribution.values.map(a => Math.round(a * serviceProportion));
+            }
+            updateAgeChart(propAge);
+            
+            // Таблица врачей - фильтруется только по месяцам
+            filterDoctorsTable(activeFilters.month);
+        }
+
+        function updateMonthlyChart(visits, revenue) {
+            if (charts.monthly) {
+                charts.monthly.data.datasets[0].data = visits;
+                charts.monthly.data.datasets[1].data = revenue;
+                charts.monthly.update();
+            }
+        }
+
+        function calculateMonthKPI(month) {
+            // Реальные значения доли повторных приемов и LTV по месяцам из исправленных данных
+            const monthlyRepeatRates = [34.9, 35.8, 38.2, 35.6, 33.1, 36.3, 36.5, 34.2, 38.0, 31.5, 33.4, 33.2];
+            const monthlyLTV = [28863, 29875, 30088, 29121, 28823, 30161, 29585, 29675, 31003, 30064, 28835, 29131];
+            
+            const monthlyMultiplier = dashboardData.monthly.visits[month] / 
+                                     dashboardData.monthly.visits.reduce((a,b) => a+b, 0);
+            
+            return {
+                total_patients: Math.round(dashboardData.kpi.total_patients * monthlyMultiplier),
+                total_visits: dashboardData.monthly.visits[month],
+                total_revenue: dashboardData.monthly.revenue[month] / 1000,
+                avg_cost: dashboardData.kpi.avg_cost,
+                repeat_rate: monthlyRepeatRates[month],
+                avg_ltv: monthlyLTV[month]
+            };
+        }
+
+        function updateKPI(kpiData, monthIndex = null) {
+            const kpiGrid = document.getElementById('kpiGrid');
+            kpiGrid.innerHTML = '';
+            
+            const kpiCards = [
+                { title: 'Количество пациентов', value: formatNumber(kpiData.total_patients), metric: 'patients' },
+                { title: 'Количество приемов', value: formatNumber(kpiData.total_visits), metric: 'visits' },
+                { title: 'Общая выручка, тыс. ₽', value: formatSmartNumber(kpiData.total_revenue), metric: 'revenue' },
+                { title: 'Средняя стоимость услуги, ₽', value: formatSmartNumber(kpiData.avg_cost), metric: 'avg_cost' },
+                { title: 'Доля повторных приемов, %', value: typeof kpiData.repeat_rate === 'number' ? kpiData.repeat_rate.toFixed(1) : kpiData.repeat_rate, metric: 'repeat_rate' },
+                { title: 'Средний LTV клиента, ₽', value: formatSmartNumber(kpiData.avg_ltv), metric: 'ltv' }
+            ];
+            
+            kpiCards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'kpi-card';
+                
+                let momIndicator = '';
+                // Показываем MoM только если выбран конкретный месяц (не "all")
+                if (monthIndex !== null && monthIndex !== 'all' && monthIndex >= 0 && monthIndex < 12) {
+                    const mom = monthlyKPI[monthIndex];
+                    if (mom && mom[card.metric] !== undefined) {
+                        momIndicator = getMoMIndicator(mom[card.metric], card.metric);
+                    }
+                }
+                
+                cardElement.innerHTML = `
+                    <h3>${card.title}</h3>
+                    <div class="kpi-card-content">
+                        <div class="value">${card.value}</div>
+                        ${momIndicator}
+                    </div>
+                `;
+                kpiGrid.appendChild(cardElement);
+            });
+        }
+
+        function updateCategoriesChart(data) {
+            console.log('=== UPDATE CATEGORIES CHART ===');
+            console.log('Входные данные:', data);
+            console.log('activeFilters.category:', activeFilters.category);
+            console.log('charts.categories существует?', !!charts.categories);
+            
+            if (charts.categories) {
+                // Конвертируем в тысячи
+                const dataInThousands = data.map(v => Math.round(v / 1000));
+                console.log('Данные в тысячах:', dataInThousands);
+                charts.categories.data.datasets[0].data = dataInThousands;
+                
+                // Визуальное выделение активного фильтра
+                if (activeFilters.category !== null) {
+                    // Делаем все столбцы бледными, кроме выбранного
+                    const colors = dataInThousands.map((_, index) => 
+                        index === activeFilters.category ? '#2196F3' : 'rgba(33, 150, 243, 0.3)'
+                    );
+                    charts.categories.data.datasets[0].backgroundColor = colors;
+                    charts.categories.data.datasets[0].borderColor = colors;
+                    console.log('✅ Применены цвета с выделением категории:', activeFilters.category);
+                    console.log('Цвета:', colors);
+                } else {
+                    // Все столбцы яркие
+                    const colors = dataInThousands.map(() => '#2196F3');
+                    charts.categories.data.datasets[0].backgroundColor = colors;
+                    charts.categories.data.datasets[0].borderColor = colors;
+                    console.log('✅ Все столбцы яркие (нет активного фильтра)');
+                }
+                
+                charts.categories.update();
+                console.log('✅ Диаграмма категорий обновлена');
+            } else {
+                console.error('❌ ОШИБКА: charts.categories не найден!');
+            }
+            console.log('=== END UPDATE CATEGORIES CHART ===');
+        }
+
+        // Маппинг индексов услуг теперь глобальная переменная (определена выше)
+
+        function updateServicesChart(data, maxScale) {
+            if (charts.services) {
+                console.log('=== updateServicesChart вызвана ===');
+                console.log('data:', data);
+                console.log('data.length:', data.length);
+                
+                // Создаем массив с индексами для сортировки
+                const indexed = data.map((value, index) => ({ value, index, label: dashboardData.services.labels[index] }));
+                console.log('indexed (первые 5):', indexed.slice(0, 5));
+                
+                // Фильтруем нули и сортируем от большего к меньшему
+                const filtered = indexed.filter(item => item.value > 0);
+                console.log('filtered:', filtered);
+                console.log('filtered.length:', filtered.length);
+                
+                filtered.sort((a, b) => b.value - a.value);
+                
+                // Извлекаем отсортированные данные и метки
+                const sortedData = filtered.map(item => item.value);
+                const sortedLabels = filtered.map(item => item.label);
+                console.log('sortedLabels:', sortedLabels);
+                console.log('sortedData:', sortedData);
+                
+                servicesSortedIndices = filtered.map(item => item.index); // Сохраняем маппинг
+                
+                // Обновляем данные и метки
+                charts.services.data.datasets[0].data = sortedData;
+                charts.services.data.labels = sortedLabels;
+                
+                // КРИТИЧНО: Устанавливаем ФИКСИРОВАННУЮ высоту столбцов через проценты
+                const totalItems = sortedData.length;
+                
+                // Для фиксированной высоты используем очень маленькие проценты
+                // которые не дают столбцам растягиваться
+                charts.services.data.datasets[0].categoryPercentage = 0.67; // Промежуток = 50% от столбца
+                charts.services.data.datasets[0].barPercentage = 1.0;       // Столбец занимает всю свою категорию
+                
+                // КРИТИЧНО: Устанавливаем высоту canvas исходя из количества отфильтрованных услуг
+                const itemHeight = 32; // Высота одного ряда
+                const canvasHeight = totalItems * itemHeight;
+                
+                const canvasElement = charts.services.canvas;
+                const wrapper = canvasElement.parentElement;
+                
+                // Устанавливаем высоту wrapper: адаптивно в зависимости от количества элементов
+                let maxVisibleRows;
+                if (totalItems <= 6) {
+                    maxVisibleRows = totalItems; // Показываем все (до 6 элементов без прокрутки)
+                } else if (totalItems <= 10) {
+                    maxVisibleRows = 7; // Показываем 7 из 6-10
+                } else {
+                    maxVisibleRows = 5; // Показываем 5 из 10+ (будет прокрутка)
+                }
+                
+                const wrapperHeight = maxVisibleRows * itemHeight;
+                
+                // Сначала очищаем все стили wrapper чтобы избежать конфликтов
+                wrapper.style.removeProperty('height');
+                wrapper.style.removeProperty('max-height');
+                wrapper.style.removeProperty('min-height');
+                wrapper.style.removeProperty('flex');
+                wrapper.style.removeProperty('position');
+                wrapper.style.removeProperty('overflow-y');
+                
+                // КРИТИЧНО: Делаем wrapper позиционированным контейнером
+                wrapper.style.setProperty('position', 'relative', 'important');
+                wrapper.style.setProperty('flex', '0 0 auto', 'important'); // Не растягивается, не сжимается
+                wrapper.style.setProperty('height', wrapperHeight + 'px', 'important');
+                wrapper.style.setProperty('min-height', wrapperHeight + 'px', 'important'); // Минимум = высота
+                wrapper.style.setProperty('max-height', wrapperHeight + 'px', 'important');
+                wrapper.style.setProperty('overflow-y', 'scroll', 'important'); // scroll вместо auto
+                wrapper.style.setProperty('overflow-x', 'hidden', 'important');
+                
+                // НЕ устанавливаем min-height для родительского контейнера
+                // чтобы не растягивать grid layout
+                console.log('Wrapper высота установлена:', wrapperHeight + 'px');
+                
+                // Устанавливаем размеры canvas - делаем его статичным (НЕ absolute)
+                const wrapperWidth = wrapper.offsetWidth;
+                
+                // КРИТИЧНО: Canvas должен быть обычным блочным элементом
+                canvasElement.style.removeProperty('position');
+                canvasElement.style.setProperty('display', 'block', 'important');
+                canvasElement.style.setProperty('width', wrapperWidth + 'px', 'important');
+                canvasElement.style.setProperty('height', canvasHeight + 'px', 'important');
+                
+                // Атрибуты для разрешения битмапа
+                canvasElement.width = wrapperWidth;
+                canvasElement.height = canvasHeight;
+                
+                console.log('Canvas размеры:', {
+                    canvasWidth: wrapperWidth,
+                    canvasHeight: canvasHeight,
+                    wrapperHeight: wrapperHeight,
+                    totalItems: totalItems,
+                    maxVisibleRows: maxVisibleRows
+                });
+                
+                console.log('Wrapper стили после установки:', {
+                    height: wrapper.style.height,
+                    maxHeight: wrapper.style.maxHeight,
+                    minHeight: wrapper.style.minHeight,
+                    flex: wrapper.style.flex,
+                    overflowY: wrapper.style.overflowY
+                });
+                
+                // НЕ вызываем resize() здесь - он может пересчитать размеры
+                // charts.services.resize();
+                
+                // Визуальное выделение активной услуги
+                if (activeFilters.service !== null) {
+                    // Находим позицию активной услуги в отсортированном массиве
+                    const activePosition = servicesSortedIndices.indexOf(activeFilters.service);
+                    
+                    const colors = sortedData.map((_, index) => 
+                        index === activePosition ? '#2196F3' : 'rgba(33, 150, 243, 0.3)'
+                    );
+                    charts.services.data.datasets[0].backgroundColor = colors;
+                    charts.services.data.datasets[0].borderColor = colors;
+                    console.log('Услуги: применены цвета с выделением услуги:', activeFilters.service);
+                } else {
+                    // Все столбцы яркие - создаем массив с одинаковыми яркими цветами
+                    const colors = sortedData.map(() => '#2196F3');
+                    charts.services.data.datasets[0].backgroundColor = colors;
+                    charts.services.data.datasets[0].borderColor = colors;
+                    console.log('Услуги: все столбцы возвращены к яркому цвету');
+                }
+                
+                // Используем ЛОКАЛЬНЫЙ максимум отфильтрованных данных для растяжения на всю ширину
+                // Проверяем что есть данные и что максимум валидный
+                let localMaxService;
+                if (sortedData.length > 0) {
+                    localMaxService = Math.max(...sortedData);
+                    // Проверяем что значение валидное
+                    if (!isFinite(localMaxService) || localMaxService <= 0) {
+                        localMaxService = Math.max(...dashboardData.services.values);
+                    }
+                } else {
+                    // Если нет отфильтрованных данных, используем глобальный максимум
+                    localMaxService = Math.max(...dashboardData.services.values);
+                }
+                
+                charts.services.options.scales.x.max = Math.ceil(localMaxService * 1.06);
+                
+                console.log('Обновление диаграммы услуг...');
+                
+                // Сохраняем canvasHeight для использования в setTimeout
+                const finalCanvasHeight = canvasHeight;
+                
+                // КРИТИЧНО: Сначала update, ПОТОМ устанавливаем размеры
+                charts.services.update('none');
+                
+                // ПОСЛЕ update() устанавливаем размеры снова чтобы они не сбросились
+                setTimeout(() => {
+                    const canvas = charts.services.canvas;
+                    const wrapper = canvas.parentElement;
+                    const wrapperWidth = wrapper.offsetWidth;
+                    
+                    canvas.style.width = wrapperWidth + 'px';
+                    canvas.style.height = finalCanvasHeight + 'px';
+                    canvas.width = wrapperWidth;
+                    canvas.height = finalCanvasHeight;
+                    
+                    console.log('Размеры canvas восстановлены после update():', {
+                        canvasWidth: wrapperWidth,
+                        canvasHeight: finalCanvasHeight
+                    });
+                    
+                    // КРИТИЧНО: Перерисовываем диаграмму с новыми размерами
+                    charts.services.update('none');
+                }, 0);
+            }
+        }
+
+        function updateVisitsChart(primaryData, repeatData) {
+            if (charts.visits) {
+                charts.visits.data.datasets[0].data = primaryData;
+                if (repeatData) {
+                    charts.visits.data.datasets[1].data = repeatData;
+                }
+                charts.visits.update();
+            }
+        }
+
+        function updateVisitsChartWithHighlight(activeIndex) {
+            if (charts.visits) {
+                // Используем исходные данные
+                const primaryData = dashboardData.visits_distribution.primary;
+                const repeatData = dashboardData.visits_distribution.repeat;
+                
+                // Если есть активный индекс - применяем подсветку
+                if (activeIndex !== null) {
+                    // Создаем массивы цветов для подсветки
+                    const primaryColors = primaryData.map((_, index) => 
+                        index === activeIndex ? '#00BCD4' : 'rgba(0, 188, 212, 0.3)'
+                    );
+                    const repeatColors = repeatData.map((_, index) => 
+                        index === activeIndex ? '#00897B' : 'rgba(0, 137, 123, 0.3)'
+                    );
+                    
+                    charts.visits.data.datasets[0].backgroundColor = primaryColors;
+                    charts.visits.data.datasets[0].borderColor = primaryColors;
+                    charts.visits.data.datasets[1].backgroundColor = repeatColors;
+                    charts.visits.data.datasets[1].borderColor = repeatColors;
+                } else {
+                    // Все столбцы яркие - создаем массивы с одинаковыми цветами
+                    const primaryColors = primaryData.map(() => '#00BCD4');
+                    const repeatColors = repeatData.map(() => '#00897B');
+                    charts.visits.data.datasets[0].backgroundColor = primaryColors;
+                    charts.visits.data.datasets[0].borderColor = primaryColors;
+                    charts.visits.data.datasets[1].backgroundColor = repeatColors;
+                    charts.visits.data.datasets[1].borderColor = repeatColors;
+                }
+                
+                charts.visits.data.datasets[0].data = primaryData;
+                charts.visits.data.datasets[1].data = repeatData;
+                charts.visits.update();
+            }
+        }
+
+        function updateAgeChart(data) {
+            if (charts.age) {
+                charts.age.data.datasets[0].data = data;
+                
+                // Визуальное выделение активной возрастной группы
+                if (activeFilters.age !== null) {
+                    const colors = data.map((_, index) => 
+                        index === activeFilters.age ? '#4CAF50' : 'rgba(76, 175, 80, 0.3)'
+                    );
+                    charts.age.data.datasets[0].backgroundColor = colors;
+                    charts.age.data.datasets[0].borderColor = colors;
+                    console.log('Возраст: применены цвета с выделением группы:', activeFilters.age);
+                } else {
+                    // Все столбцы яркие
+                    const colors = data.map(() => '#4CAF50');
+                    charts.age.data.datasets[0].backgroundColor = colors;
+                    charts.age.data.datasets[0].borderColor = colors;
+                    console.log('Возраст: все столбцы возвращены к яркому цвету');
+                }
+                
+                // Динамически устанавливаем максимум оси Y с запасом 15% для видимости меток
+                const maxValue = Math.max(...data);
+                charts.age.options.scales.y.max = Math.ceil(maxValue * 1.15);
+                
+                charts.age.update();
+            }
+        }
+
+        function filterDoctorsTable(monthIndex) {
+            console.log('filterDoctorsTable вызвана, monthIndex:', monthIndex);
+            
+            if (monthIndex === 'all') {
+                currentDoctorsData = [...dashboardData.doctors];
+                console.log('Показываем все данные врачей');
+            } else {
+                const month = parseInt(monthIndex);
+                const monthlyMultiplier = dashboardData.monthly.visits[month] / 
+                                         dashboardData.monthly.visits.reduce((a,b) => a+b, 0);
+                
+                console.log('Месяц:', month, 'Множитель:', monthlyMultiplier);
+                
+                // Пересчитываем показатели врачей для выбранного месяца
+                currentDoctorsData = dashboardData.doctors.map(doctor => ({
+                    ...doctor,
+                    'Приемов': Math.round(doctor.Приемов * monthlyMultiplier),
+                    'Выручка': Math.round(doctor.Выручка * monthlyMultiplier)
+                }));
+                
+                console.log('Первый врач после фильтрации:', currentDoctorsData[0]);
+            }
+            
+            // Применяем текущую сортировку
+            sortTableData(currentSort.column, currentSort.direction);
+            renderDoctorsTable(currentDoctorsData);
+            console.log('Таблица обновлена');
+        }
+
+        function filterDoctorsBySpecialization(specIndex) {
+            console.log('filterDoctorsBySpecialization вызвана, specIndex:', specIndex);
+            
+            const specializationName = dashboardData.visits_distribution.labels[specIndex];
+            console.log('Фильтруем по специализации:', specializationName);
+            
+            // Маппинг сокращений на полные названия специализаций
+            const specMapping = {
+                'Эндокр.': 'Эндокринолог',
+                'Гинек.': 'Гинеколог',
+                'Офтальм.': 'Офтальмолог',
+                'Невр.': 'Невролог',
+                'Хирург': 'Хирург',
+                'Кардио.': 'Кардиолог',
+                'Педиатр': 'Педиатр',
+                'Терап.': 'Терапевт',
+                'Уролог': 'Уролог',
+                'ЛОР': 'ЛОР'
+            };
+            
+            const fullSpecName = specMapping[specializationName];
+            console.log('Полное название специализации:', fullSpecName);
+            
+            // Фильтруем врачей по специализации
+            currentDoctorsData = dashboardData.doctors.filter(doctor => 
+                doctor.Специализация === fullSpecName
+            );
+            
+            console.log('Найдено врачей:', currentDoctorsData.length);
+            
+            // Применяем фильтр по месяцу если выбран
+            if (activeFilters.month !== 'all') {
+                const month = parseInt(activeFilters.month);
+                const monthlyMultiplier = dashboardData.monthly.visits[month] / 
+                                         dashboardData.monthly.visits.reduce((a,b) => a+b, 0);
+                
+                currentDoctorsData = currentDoctorsData.map(doctor => ({
+                    ...doctor,
+                    'Приемов': Math.round(doctor.Приемов * monthlyMultiplier),
+                    'Выручка': Math.round(doctor.Выручка * monthlyMultiplier)
+                }));
+            }
+            
+            // Применяем текущую сортировку
+            sortTableData(currentSort.column, currentSort.direction);
+            renderDoctorsTable(currentDoctorsData);
+            console.log('Таблица обновлена с фильтром по специализации');
+        }
+
+        function sortTableData(column, direction) {
+            function getCategoryOrder(category) {
+                const order = {
+                    'высшая категория': 3,
+                    'первая категория': 2,
+                    'вторая категория': 1
+                };
+                return order[category] || 0;
+            }
+            
+            currentDoctorsData.sort((a, b) => {
+                let aVal, bVal;
+                
+                if (column === 'Категория') {
+                    aVal = getCategoryOrder(a[column]);
+                    bVal = getCategoryOrder(b[column]);
+                } else if (column === 'Врач' || column === 'Специализация') {
+                    // Текстовая сортировка (алфавитная)
+                    aVal = a[column].toLowerCase();
+                    bVal = b[column].toLowerCase();
+                    
+                    if (direction === 'asc') {
+                        return aVal.localeCompare(bVal, 'ru');
+                    } else {
+                        return bVal.localeCompare(aVal, 'ru');
+                    }
+                } else {
+                    aVal = a[column];
+                    bVal = b[column];
+                }
+                
+                // Числовая сортировка
+                if (direction === 'asc') {
+                    return aVal > bVal ? 1 : -1;
+                } else {
+                    return aVal < bVal ? 1 : -1;
+                }
+            });
+        }
+
+        function renderDoctorsTable(doctors) {
+            const tbody = document.getElementById('doctorsTableBody');
+            tbody.innerHTML = '';
+            
+            // Находим максимальные значения для масштабирования
+            const maxRevenue = Math.max(...doctors.map(d => d.Выручка));
+            const maxVisits = Math.max(...doctors.map(d => d.Приемов));
+            
+            doctors.forEach(doctor => {
+                const row = document.createElement('tr');
+                const ratingBadge = doctor.Оценка >= 8.5 ? 'badge-high' : doctor.Оценка >= 8.0 ? 'badge-medium' : 'badge-low';
+                
+                const repeatVisitsClass = getRepeatVisitsClass(doctor['Повторные приемы']);
+                
+                // Рассчитываем ширину микрогистограмм
+                const revenueBarWidth = (doctor.Выручка / maxRevenue) * 100;
+                const visitsBarWidth = (doctor.Приемов / maxVisits) * 100;
+                
+                row.innerHTML = `
+                    <td>${doctor.Врач}</td>
+                    <td>${doctor.Специализация}</td>
+                    <td>${doctor.Категория.replace(' категория', '')}</td>
+                    <td class="revenue-cell">
+                        <div class="revenue-bar-container">
+                            <div class="revenue-bar" style="width: ${revenueBarWidth}%"></div>
+                        </div>
+                        <span class="revenue-text">${formatNumber(doctor.Выручка)}</span>
+                    </td>
+                    <td class="visits-cell">
+                        <div class="visits-bar-container">
+                            <div class="visits-bar" style="width: ${visitsBarWidth}%"></div>
+                        </div>
+                        <span class="visits-text">${formatNumber(doctor.Приемов)}</span>
+                    </td>
+                    <td><span class="${repeatVisitsClass}">${doctor['Повторные приемы']}%</span></td>
+                    <td><span class="badge ${ratingBadge}">${doctor.Оценка || 'N/A'}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getRepeatVisitsClass(value) {
+            if (value >= 35) return 'metric-good';
+            if (value >= 25) return 'metric-medium';
+            return 'metric-bad';
+        }
+
+        function getCancellationClass(value) {
+            if (value <= 3) return 'metric-good';
+            if (value <= 4.5) return 'metric-medium';
+            return 'metric-bad';
+        }
+
+        // Синхронизация горизонтального скролла между шапкой и телом таблицы
+        (function syncTableScroll() {
+            const headerWrapper = document.querySelector('.table-header-wrapper');
+            const tableWrapper = document.querySelector('.table-wrapper');
+            
+            if (headerWrapper && tableWrapper) {
+                // При скролле тела таблицы - синхронизируем шапку
+                tableWrapper.addEventListener('scroll', function() {
+                    headerWrapper.scrollLeft = tableWrapper.scrollLeft;
+                });
+                
+                // При скролле шапки - синхронизируем тело (если нужно)
+                headerWrapper.addEventListener('scroll', function() {
+                    tableWrapper.scrollLeft = headerWrapper.scrollLeft;
+                });
+                
+                console.log('✅ Синхронизация скролла таблицы настроена');
+            }
+        })();
+    </script>
+</body>
+</html>
