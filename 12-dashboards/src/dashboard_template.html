@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отдел продаж — план и факт</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --ink: #172033;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-soft: #eef2f7;
+    --primary: #2f6fed;
+    --primary-soft: #e8efff;
+    --accent: #f59e0b;
+    --accent-soft: #fff4de;
+    --success: #15803d;
+    --danger: #b91c1c;
+    --gray: #94a3b8;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px rgba(15, 23, 42, .06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 8% -8%, #e8efff 0%, rgba(232, 239, 255, 0) 65%),
+      radial-gradient(700px 380px at 100% 0%, #fff4de 0%, rgba(255, 244, 222, 0) 60%),
+      var(--bg);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, select, input { font: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--primary); }
+
+  .page {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 24px clamp(14px, 2.4vw, 36px) 48px;
+  }
+  .skip-link {
+    position: absolute;
+    top: -48px;
+    left: 12px;
+    z-index: 100;
+    background: var(--ink);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: top .15s ease;
+  }
+  .skip-link:focus { top: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .hero {
+    position: relative;
+    padding: 28px 32px;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, var(--primary), #7aa7ff 45%, var(--accent));
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  h1 {
+    margin: 10px 0 12px;
+    max-width: 920px;
+    font-size: clamp(27px, 3vw, 42px);
+    line-height: 1.06;
+    letter-spacing: -.035em;
+  }
+  .hero-desc {
+    max-width: 860px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .hero-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 6px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: #475569;
+    font-size: 12px;
+  }
+  .hero-date strong { color: var(--ink); font-weight: 700; }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 14px 16px;
+  }
+  .filter {
+    display: flex;
+    flex: 1 1 180px;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .filter label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 34px 8px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--ink);
+    background-color: var(--surface-2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    appearance: none;
+    cursor: pointer;
+  }
+  select:hover { border-color: #cbd5e1; }
+  select:focus-visible {
+    outline: 3px solid rgba(47, 111, 237, .2);
+    border-color: var(--primary);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .btn:hover { border-color: #cbd5e1; background: #f8fafc; }
+  .btn:focus-visible { outline: 3px solid rgba(47, 111, 237, .2); outline-offset: 1px; }
+  .btn-primary { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .btn-primary:hover { border-color: #245bd0; background: #245bd0; }
+  .btn svg { width: 14px; height: 14px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .kpi-card {
+    position: relative;
+    min-width: 0;
+    padding: 18px 18px 16px;
+    overflow: hidden;
+  }
+  .kpi-card::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--kpi-accent, var(--primary));
+  }
+  .kpi-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .kpi-value {
+    margin: 6px 0 8px;
+    font-size: clamp(24px, 2.2vw, 34px);
+    font-weight: 800;
+    letter-spacing: -.04em;
+    line-height: 1.08;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .pill.up { background: #e8f6ed; color: #166534; }
+  .pill.down { background: #fdecec; color: #b91c1c; }
+  .pill.neutral { background: #f1f5f9; color: #64748b; }
+  .kpi-sub {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 11.5px;
+    min-height: 17px;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .chart-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px 18px 14px;
+  }
+  .chart-monthly { grid-column: span 7; }
+  .chart-managers { grid-column: span 5; }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 15px;
+    letter-spacing: -.01em;
+  }
+  .card-head p {
+    max-width: 75ch;
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .chart-wrap {
+    position: relative;
+    height: 300px;
+    min-height: 240px;
+  }
+  .chart-monthly .chart-wrap { height: 320px; }
+  .chart-note {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .table-card {
+    margin-top: 14px;
+    padding: 18px;
+  }
+  .table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .table-scroll {
+    margin-top: 12px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  table {
+    width: 100%;
+    min-width: 1180px;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { background: #f1f5f9; color: var(--ink); }
+  thead th:focus-visible { outline: 3px solid rgba(47, 111, 237, .2); outline-offset: -3px; }
+  thead th .sort-mark { margin-left: 4px; color: #b6c2d2; font-size: 10px; }
+  thead th.sorted .sort-mark { color: var(--primary); }
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-soft);
+    white-space: nowrap;
+  }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f8faff; }
+  tbody tr.selected { background: #eef4ff; box-shadow: inset 3px 0 0 var(--primary); }
+  tbody tr:focus-visible { outline: 3px solid rgba(47, 111, 237, .2); outline-offset: -3px; }
+  tfoot td {
+    padding: 11px 12px;
+    border-top: 1px solid var(--line);
+    background: #f8fafc;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mgr-name { font-weight: 700; }
+  .mgr-id { display: block; margin-top: 1px; color: var(--muted); font-size: 10.5px; font-weight: 500; }
+  .good { color: var(--success); font-weight: 800; }
+  .bad { color: var(--danger); font-weight: 800; }
+  .warn { color: #b45309; font-weight: 800; }
+  .table-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+
+  .error-banner {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 13px;
+  }
+  .error-banner[hidden] { display: none; }
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chart-monthly, .chart-managers { grid-column: span 12; }
+  }
+  @media (max-width: 720px) {
+    .filter { flex-basis: calc(50% - 6px); }
+    .chart-wrap { height: 280px; }
+    .hero { padding: 22px 20px; }
+    .card-head { flex-direction: column; }
+    .table-toolbar { width: 100%; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 12px 10px 32px; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .filter { flex-basis: 100%; }
+    .filters .btn { width: 100%; }
+    .hero { padding: 20px 16px; }
+    .filters, .chart-card, .table-card { padding: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  @media print {
+    body { background: #fff; }
+    .page { max-width: none; padding: 0; }
+    .filters, .table-toolbar, .skip-link, .error-banner { display: none !important; }
+    .card { box-shadow: none; break-inside: avoid; }
+    .charts-grid { grid-template-columns: 1fr 1fr; }
+    .chart-monthly, .chart-managers { grid-column: span 6; }
+    .table-scroll { overflow: visible; }
+    table { min-width: 0; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+
+<div class="page">
+  <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+  <header class="card hero">
+    <div class="eyebrow">Операционный дашборд · Отдел продаж</div>
+    <h1>План и факт отдела продаж</h1>
+    <p class="hero-desc">
+      Шесть менеджеров: выполнение плана, заказы и клиенты, средний чек, скидки и загрузка.
+      Клик по менеджеру на графике или в таблице фильтрует дашборд.
+    </p>
+    <span class="hero-date">Данные по <strong id="meta-actual">28.10.2026</strong></span>
+  </header>
+
+  <section class="card filters" aria-label="Фильтры дашборда">
+    <div class="filter">
+      <label for="f-period">Период</label>
+      <select id="f-period"></select>
+    </div>
+    <div class="filter">
+      <label for="f-manager">Менеджер</label>
+      <select id="f-manager"></select>
+    </div>
+    <button type="button" class="btn" id="reset-filters" title="Вернуть период 2026 и всех менеджеров">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Сбросить
+    </button>
+  </section>
+
+  <main id="main">
+    <section class="kpi-grid" id="kpi-grid" aria-label="Ключевые показатели"></section>
+
+    <section class="charts-grid" aria-label="Графики">
+      <article class="card chart-card chart-monthly">
+        <div class="card-head">
+          <div>
+            <h2>Выручка и план по месяцам</h2>
+            <p>Оплаченная выручка и план; звёздочкой отмечен неполный месяц.</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-monthly" role="img" aria-label="График факта и плана выручки по месяцам"></canvas>
+        </div>
+        <p class="chart-note" id="monthly-note"></p>
+      </article>
+
+      <article class="card chart-card chart-managers">
+        <div class="card-head">
+          <div>
+            <h2>План и факт по менеджерам</h2>
+            <p>Сортировка по выполнению плана. Клик по менеджеру фильтрует дашборд.</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-managers" role="img" aria-label="Горизонтальная диаграмма плана и факта по менеджерам"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="card table-card" aria-label="Показатели по менеджерам">
+      <div class="card-head">
+        <div>
+          <h2>Менеджеры</h2>
+          <p>Клик по строке фильтрует дашборд по менеджеру; повторный клик или «Сбросить» снимает фильтр.</p>
+        </div>
+        <div class="table-toolbar">
+          <button type="button" class="btn" id="export-csv">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            CSV
+          </button>
+          <button type="button" class="btn btn-primary" id="export-xlsx">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Excel
+          </button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="manager-table" aria-label="План, факт и качество работы по менеджерам">
+          <thead id="manager-thead"></thead>
+          <tbody id="manager-tbody"></tbody>
+          <tfoot id="manager-tfoot"></tfoot>
+        </table>
+      </div>
+      <p class="table-note">
+        Заказы — все статусы; средний чек и скидка — по оплаченным; часы и минуты — по всем заказам.
+      </p>
+    </section>
+  </main>
+</div>
+
+<script id="dashboard-data" type="application/json">/*__DASHBOARD_DATA__*/</script>
+<!--__VENDOR_SCRIPTS__-->
+<script>
+(() => {
+  "use strict";
+
+  const DATA = JSON.parse(document.getElementById("dashboard-data").textContent);
+  const { meta, dims, dates, orders, plans } = DATA;
+
+  const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+  const MONTHS_FULL = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+  const STATUS = { PAID: 0, UNPAID: 1, CANCELED: 2 };
+  const DATA_MIN = meta.dataMin;
+  const DATA_MAX = meta.dataMax;
+  const LATEST_YEAR = DATA_MAX.slice(0, 4);
+  const EARLIEST_YEAR = DATA_MIN.slice(0, 4);
+
+  const managerIndex = new Map(dims.managers.map(([id], index) => [id, index]));
+
+  const nf0 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const periodOptions = buildPeriodOptions();
+  const defaultPeriod = LATEST_YEAR;
+
+  const state = {
+    period: defaultPeriod,
+    manager: "all",
+    sortKey: "planPct",
+    sortDir: "desc"
+  };
+
+  const chartInstances = {};
+  let lastAgg = null;
+
+  function buildPeriodOptions() {
+    const options = [
+      {
+        value: LATEST_YEAR,
+        label: `${LATEST_YEAR}, янв–${MONTHS_SHORT[Number(DATA_MAX.slice(5, 7)) - 1]}`
+      }
+    ];
+    for (let year = Number(LATEST_YEAR) - 1; year >= Number(EARLIEST_YEAR); year -= 1) {
+      options.push({ value: String(year), label: `${year}, весь год` });
+    }
+    options.push({ value: "all", label: "Весь период" });
+    return options;
+  }
+
+  function periodRange(period) {
+    if (period === "all") {
+      return { start: DATA_MIN, end: DATA_MAX, label: "весь период" };
+    }
+    const year = Number(period);
+    const end = year === Number(LATEST_YEAR) ? DATA_MAX : `${year}-12-31`;
+    const label = year === Number(LATEST_YEAR)
+      ? `${year}, янв–${MONTHS_SHORT[Number(DATA_MAX.slice(5, 7)) - 1]}`
+      : `${year}, весь год`;
+    return { start: `${year}-01-01`, end, label };
+  }
+
+  function monthsBetween(start, end) {
+    const result = [];
+    let [year, month] = start.slice(0, 7).split("-").map(Number);
+    const [endYear, endMonth] = end.slice(0, 7).split("-").map(Number);
+    while (year < endYear || (year === endYear && month <= endMonth)) {
+      result.push(`${year}-${String(month).padStart(2, "0")}`);
+      month += 1;
+      if (month === 13) {
+        month = 1;
+        year += 1;
+      }
+    }
+    return result;
+  }
+
+  function isPartialMonth(month) {
+    if (month !== DATA_MAX.slice(0, 7)) return false;
+    const [year, monthNumber] = month.split("-").map(Number);
+    const lastDay = new Date(year, monthNumber, 0).getDate();
+    return Number(DATA_MAX.slice(8, 10)) < lastDay;
+  }
+
+  function monthTitle(month) {
+    const [year, monthNumber] = month.split("-");
+    return `${MONTHS_FULL[Number(monthNumber) - 1]} ${year}`;
+  }
+
+  function monthShortLabel(month, withYear) {
+    const [year, monthNumber] = month.split("-");
+    const label = MONTHS_SHORT[Number(monthNumber) - 1];
+    return withYear ? `${label} ${year.slice(2)}` : label;
+  }
+
+  function fmtMoney(value) {
+    if (value == null || Number.isNaN(value)) return "н/д";
+    const absolute = Math.abs(value);
+    if (absolute >= 1e6) return `${nf2.format(value / 1e6)} млн ₽`;
+    if (absolute >= 1e3) return `${nf0.format(value / 1e3)} тыс. ₽`;
+    return `${nf0.format(value)} ₽`;
+  }
+
+  function fmtMoneyFull(value) {
+    if (value == null || Number.isNaN(value)) return "н/д";
+    return `${nf0.format(value)} ₽`;
+  }
+
+  function fmtPct(value) {
+    if (value == null || Number.isNaN(value)) return "н/д";
+    return `${nf1.format(value)}%`;
+  }
+
+  function fmtDate(iso) {
+    const [year, month, day] = iso.split("-");
+    return `${day}.${month}.${year}`;
+  }
+
+  function fmtAxisMoney(value) {
+    const absolute = Math.abs(value);
+    if (absolute >= 1e6) return `${nf1.format(value / 1e6)} млн`;
+    if (absolute >= 1e3) return `${nf0.format(value / 1e3)} тыс.`;
+    return nf0.format(value);
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[character]));
+  }
+
+  function filterOrders(range) {
+    const result = [];
+    for (const order of orders) {
+      const date = dates[order[0]];
+      if (date >= range.start && date <= range.end) result.push(order);
+    }
+    return result;
+  }
+
+  function filterPlans(range) {
+    const startMonth = range.start.slice(0, 7);
+    const endMonth = range.end.slice(0, 7);
+    return plans.filter(([month]) => month >= startMonth && month <= endMonth);
+  }
+
+  function aggregate(periodOrders, planRows, managerFilter, range) {
+    const monthKeys = monthsBetween(range.start, range.end);
+    const managerStats = new Map(dims.managers.map(([id, name], index) => [index, {
+      idx: index,
+      id,
+      name,
+      plan: 0,
+      fact: 0,
+      orders: 0,
+      paidOrders: 0,
+      clients: new Set(),
+      discountSum: 0,
+      timeSum: 0,
+      unpaidCount: 0,
+      canceledCount: 0
+    }]));
+
+    const monthlyByManager = new Map(dims.managers.map((_manager, index) => [
+      index,
+      new Map(monthKeys.map((month) => [month, { revenue: 0, plan: 0 }]))
+    ]));
+
+    for (const order of periodOrders) {
+      const date = dates[order[0]];
+      const month = date.slice(0, 7);
+      const status = order[1];
+      const manager = managerStats.get(order[2]);
+      const clientIdx = order[3];
+      const fact = order[8];
+      const discount = order[10];
+      const time = order[11];
+      const monthStat = monthlyByManager.get(manager.idx).get(month);
+
+      manager.orders += 1;
+      manager.clients.add(clientIdx);
+      manager.timeSum += time;
+
+      if (status === STATUS.PAID) {
+        manager.fact += fact;
+        manager.paidOrders += 1;
+        manager.discountSum += discount;
+        monthStat.revenue += fact;
+      } else if (status === STATUS.UNPAID) {
+        manager.unpaidCount += 1;
+      } else {
+        manager.canceledCount += 1;
+      }
+    }
+
+    for (const [month, managerIdx, amount] of planRows) {
+      const manager = managerStats.get(managerIdx);
+      if (!manager) continue;
+      manager.plan += amount;
+      const monthStat = monthlyByManager.get(managerIdx).get(month);
+      if (monthStat) monthStat.plan += amount;
+    }
+
+    const managers = [...managerStats.values()].map((manager) => ({
+      idx: manager.idx,
+      id: manager.id,
+      name: manager.name,
+      plan: manager.plan,
+      fact: manager.fact,
+      planPct: manager.plan > 0 ? manager.fact / manager.plan * 100 : null,
+      orders: manager.orders,
+      paidOrders: manager.paidOrders,
+      clients: manager.clients.size,
+      avgCheck: manager.paidOrders ? manager.fact / manager.paidOrders : null,
+      avgDiscount: manager.paidOrders ? manager.discountSum / manager.paidOrders : 0,
+      discountSum: manager.discountSum,
+      unpaidCount: manager.unpaidCount,
+      unpaidPct: manager.orders ? manager.unpaidCount / manager.orders * 100 : 0,
+      canceledCount: manager.canceledCount,
+      cancelPct: manager.orders ? manager.canceledCount / manager.orders * 100 : 0,
+      hours: manager.timeSum / 60,
+      minPerOrder: manager.orders ? manager.timeSum / manager.orders : 0,
+      timeSum: manager.timeSum
+    }));
+
+    const selected = managerFilter === "all"
+      ? managers
+      : managers.filter((manager) => manager.id === managerFilter);
+
+    const selectedClients = new Set();
+    for (const manager of selected) {
+      for (const client of managerStats.get(manager.idx).clients) selectedClients.add(client);
+    }
+
+    const revenue = selected.reduce((sum, manager) => sum + manager.fact, 0);
+    const paidOrders = selected.reduce((sum, manager) => sum + manager.paidOrders, 0);
+    const totalOrders = selected.reduce((sum, manager) => sum + manager.orders, 0);
+    const plan = selected.reduce((sum, manager) => sum + manager.plan, 0);
+
+    const kpi = {
+      revenue,
+      plan,
+      planPct: plan > 0 ? revenue / plan * 100 : null,
+      orders: totalOrders,
+      paidOrders,
+      paidShare: totalOrders ? paidOrders / totalOrders * 100 : 0,
+      clients: selectedClients.size,
+      avgCheck: paidOrders ? revenue / paidOrders : null
+    };
+
+    const monthly = monthKeys.map((month) => {
+      let revenueSum = 0;
+      let planSum = 0;
+      for (const manager of selected) {
+        const monthStat = monthlyByManager.get(manager.idx).get(month);
+        revenueSum += monthStat.revenue;
+        planSum += monthStat.plan;
+      }
+      return {
+        month,
+        revenue: revenueSum,
+        plan: planSum,
+        planPct: planSum > 0 ? revenueSum / planSum * 100 : null,
+        partial: isPartialMonth(month)
+      };
+    });
+
+    const allClients = new Set();
+    for (const manager of managerStats.values()) {
+      for (const client of manager.clients) allClients.add(client);
+    }
+
+    const totalPlan = managers.reduce((sum, manager) => sum + manager.plan, 0);
+    const totalFact = managers.reduce((sum, manager) => sum + manager.fact, 0);
+    const totalPaidOrders = managers.reduce((sum, manager) => sum + manager.paidOrders, 0);
+    const totalTime = managers.reduce((sum, manager) => sum + manager.timeSum, 0);
+    const totalDiscount = managers.reduce((sum, manager) => sum + manager.discountSum, 0);
+    const totalUnpaid = managers.reduce((sum, manager) => sum + manager.unpaidCount, 0);
+    const totalCanceled = managers.reduce((sum, manager) => sum + manager.canceledCount, 0);
+    const teamOrders = managers.reduce((sum, manager) => sum + manager.orders, 0);
+
+    const totals = {
+      plan: totalPlan,
+      fact: totalFact,
+      planPct: totalPlan > 0 ? totalFact / totalPlan * 100 : null,
+      orders: teamOrders,
+      clients: allClients.size,
+      avgCheck: totalPaidOrders ? totalFact / totalPaidOrders : null,
+      avgDiscount: totalPaidOrders ? totalDiscount / totalPaidOrders : 0,
+      unpaidPct: teamOrders ? totalUnpaid / teamOrders * 100 : 0,
+      cancelPct: teamOrders ? totalCanceled / teamOrders * 100 : 0,
+      hours: totalTime / 60,
+      minPerOrder: teamOrders ? totalTime / teamOrders : 0
+    };
+
+    return { kpi, monthly, managers, totals };
+  }
+
+  function showError(message) {
+    const banner = document.getElementById("error-banner");
+    if (!banner) return;
+    banner.textContent = `Ошибка: ${message}`;
+    banner.hidden = false;
+  }
+
+  function setupChartDefaults() {
+    if (!window.Chart) {
+      showError("Chart.js не загрузился. Проверьте библиотеку.");
+      return false;
+    }
+    if (window.ChartDataLabels) {
+      Chart.register(ChartDataLabels);
+      Chart.defaults.plugins.datalabels = { display: false };
+    }
+    Chart.defaults.font.family = '"Inter", "Segoe UI", system-ui, sans-serif';
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = "#64748b";
+    Chart.defaults.borderColor = "#e2e8f0";
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.legend.labels.boxHeight = 8;
+    Chart.defaults.plugins.legend.labels.padding = 14;
+    Chart.defaults.plugins.tooltip.backgroundColor = "#172033";
+    Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
+    Chart.defaults.plugins.tooltip.bodyColor = "#e2e8f0";
+    Chart.defaults.plugins.tooltip.footerColor = "#cbd5e1";
+    Chart.defaults.plugins.tooltip.padding = 12;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.plugins.tooltip.boxPadding = 4;
+    Chart.defaults.animation.duration = 280;
+    return true;
+  }
+
+  function mountChart(id, config) {
+    const canvas = document.getElementById(id);
+    if (!canvas || !window.Chart) return;
+    if (chartInstances[id]) chartInstances[id].destroy();
+    chartInstances[id] = new Chart(canvas, config);
+  }
+
+  function renderMeta(range) {
+    const actual = document.getElementById("meta-actual");
+    if (actual) actual.textContent = fmtDate(DATA_MAX);
+
+    const monthlyNote = document.getElementById("monthly-note");
+    if (monthlyNote) {
+      const label = `${range.label.charAt(0).toUpperCase()}${range.label.slice(1)}`;
+      let partial = "";
+      if (range.end === DATA_MAX) {
+        const title = monthTitle(DATA_MAX.slice(0, 7));
+        partial = ` ${title.charAt(0).toUpperCase()}${title.slice(1)} — неполный месяц, данные по ${fmtDate(DATA_MAX)}.`;
+      }
+      monthlyNote.textContent = `${label}.${partial}`;
+    }
+  }
+
+  function renderKpis(agg) {
+    const kpi = agg.kpi;
+    const planPill = kpi.planPct == null
+      ? `<span class="pill neutral">н/д</span>`
+      : `<span class="pill ${kpi.planPct >= 100 ? "up" : "down"}">${fmtPct(kpi.planPct)} плана</span>`;
+
+    document.getElementById("kpi-grid").innerHTML = `
+      <article class="card kpi-card" style="--kpi-accent:#2f6fed">
+        <div class="kpi-label">Выручка</div>
+        <div class="kpi-value">${escapeHtml(fmtMoney(kpi.revenue))}</div>
+        <div class="kpi-footer">
+          ${planPill}
+          <span>план ${escapeHtml(fmtMoney(kpi.plan))}</span>
+        </div>
+        <div class="kpi-sub">оплаченная выручка</div>
+      </article>
+      <article class="card kpi-card" style="--kpi-accent:#2f6fed">
+        <div class="kpi-label">Заказы</div>
+        <div class="kpi-value">${nf0.format(kpi.orders)}</div>
+        <div class="kpi-sub">оплачено ${nf0.format(kpi.paidOrders)} · ${fmtPct(kpi.paidShare)}</div>
+      </article>
+      <article class="card kpi-card" style="--kpi-accent:#2f6fed">
+        <div class="kpi-label">Клиенты</div>
+        <div class="kpi-value">${nf0.format(kpi.clients)}</div>
+        <div class="kpi-sub">уникальные клиенты периода</div>
+      </article>
+      <article class="card kpi-card" style="--kpi-accent:#2f6fed">
+        <div class="kpi-label">Средний чек</div>
+        <div class="kpi-value">${escapeHtml(fmtMoneyFull(kpi.avgCheck))}</div>
+        <div class="kpi-sub">на оплаченный заказ</div>
+      </article>
+    `;
+  }
+
+  function renderMonthly(agg) {
+    const rows = agg.monthly;
+    const planOn = rows.some((month) => month.plan > 0);
+    const labels = rows.map((month) => `${monthShortLabel(month.month, state.period === "all")}${month.partial ? "*" : ""}`);
+    const datasets = [
+      {
+        type: "bar",
+        label: "Факт",
+        data: rows.map((month) => month.revenue),
+        backgroundColor: "#2f6fed",
+        hoverBackgroundColor: "#245bd0",
+        borderRadius: 5,
+        borderSkipped: false,
+        maxBarThickness: 34,
+        order: 1,
+        datalabels: { display: false }
+      }
+    ];
+
+    if (planOn) {
+      datasets.push({
+        type: "line",
+        label: "План",
+        data: rows.map((month) => month.plan),
+        borderColor: "#f59e0b",
+        backgroundColor: "#f59e0b",
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        tension: 0.25,
+        fill: false,
+        order: 2,
+        datalabels: { display: false }
+      });
+    }
+
+    mountChart("chart-monthly", {
+      type: "bar",
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: planOn, position: "top", align: "end" },
+          tooltip: {
+            callbacks: {
+              title: (items) => {
+                const month = rows[items[0].dataIndex];
+                return `${monthTitle(month.month)}${month.partial ? " · неполный месяц" : ""}`;
+              },
+              label: (context) => {
+                const month = rows[context.dataIndex];
+                if (context.dataset.label === "План") return `План: ${fmtMoneyFull(month.plan)}`;
+                return `Факт: ${fmtMoneyFull(month.revenue)}`;
+              },
+              afterBody: (items) => {
+                const month = rows[items[0].dataIndex];
+                return month.planPct == null ? [] : [`Выполнение: ${fmtPct(month.planPct)}`];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              maxRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: 12
+            }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: "#eef2f7" },
+            ticks: { callback: (value) => fmtAxisMoney(value) }
+          }
+        }
+      }
+    });
+  }
+
+  function renderManagers(agg) {
+    const rows = [...agg.managers].sort((left, right) => {
+      if (left.planPct == null && right.planPct == null) return right.fact - left.fact;
+      if (left.planPct == null) return 1;
+      if (right.planPct == null) return -1;
+      return right.planPct - left.planPct;
+    });
+    const labels = rows.map((manager) => manager.name);
+    const planOn = rows.some((manager) => manager.plan > 0);
+    const isDimmed = (manager) => state.manager !== "all" && manager.id !== state.manager;
+    const datasets = [];
+
+    if (planOn) {
+      datasets.push({
+        label: "План",
+        data: rows.map((manager) => manager.plan),
+        backgroundColor: "#cbd5e1",
+        hoverBackgroundColor: "#b6c2d2",
+        borderRadius: 5,
+        borderSkipped: false,
+        barPercentage: 0.72,
+        categoryPercentage: 0.72,
+        datalabels: { display: false }
+      });
+    }
+
+    datasets.push({
+      label: "Факт",
+      data: rows.map((manager) => manager.fact),
+      backgroundColor: rows.map((manager) => (isDimmed(manager) ? "#b9cdf6" : "#2f6fed")),
+      hoverBackgroundColor: rows.map((manager) => (isDimmed(manager) ? "#a3bdec" : "#245bd0")),
+      borderRadius: 5,
+      borderSkipped: false,
+      barPercentage: 0.72,
+      categoryPercentage: 0.72,
+      datalabels: planOn ? {
+        display: true,
+        anchor: "end",
+        align: "right",
+        offset: 4,
+        clamp: true,
+        backgroundColor: "rgba(255, 255, 255, .92)",
+        borderRadius: 4,
+        padding: { top: 2, bottom: 2, left: 4, right: 4 },
+        color: (context) => {
+          const manager = rows[context.dataIndex];
+          if (manager.planPct == null) return "#64748b";
+          return manager.planPct >= 100 ? "#15803d" : "#b91c1c";
+        },
+        font: { size: 11, weight: "700" },
+        formatter: (_value, context) => {
+          const manager = rows[context.dataIndex];
+          return manager.planPct == null ? "н/д" : fmtPct(manager.planPct);
+        }
+      } : { display: false }
+    });
+
+    mountChart("chart-managers", {
+      type: "bar",
+      data: { labels, datasets },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        // Категории у горизонтального графика лежат по оси Y, поэтому
+        // ближайшую строку нужно искать по Y, а не по X (иначе Chart.js
+        // подсвечивает менеджера с ближайшим по горизонтали баром).
+        interaction: { mode: "index", intersect: false, axis: "y" },
+        onClick: (_event, elements) => {
+          if (!elements.length) return;
+          const manager = rows[elements[0].index];
+          if (!manager) return;
+          // Не уничтожаем график внутри его же обработчика события: Chart.js
+          // ещё вызовет afterEvent и обратится к chart.legend.
+          setTimeout(() => {
+            setManager(manager.id === state.manager ? "all" : manager.id);
+          }, 0);
+        },
+        plugins: {
+          legend: { display: planOn, position: "top", align: "end" },
+          tooltip: {
+            callbacks: {
+              title: (items) => {
+                const manager = rows[items[0].dataIndex];
+                return `${manager.name} · ${manager.id}`;
+              },
+              label: (context) => {
+                const manager = rows[context.dataIndex];
+                if (planOn && context.dataset.label === "План") return `План: ${fmtMoneyFull(manager.plan)}`;
+                return `Факт: ${fmtMoneyFull(manager.fact)}`;
+              },
+              afterBody: (items) => {
+                const manager = rows[items[0].dataIndex];
+                return [
+                  `Выполнение: ${fmtPct(manager.planPct)}`,
+                  `Заказы: ${nf0.format(manager.orders)} · оплачено ${nf0.format(manager.paidOrders)}`,
+                  `Клиенты: ${nf0.format(manager.clients)}`,
+                  `Средний чек: ${fmtMoneyFull(manager.avgCheck)}`,
+                  `Загрузка: ${nf0.format(manager.hours)} ч · ${nf0.format(manager.minPerOrder)} мин/заказ`
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: "#eef2f7" },
+            ticks: {
+              callback: (value) => fmtAxisMoney(value),
+              maxRotation: 0,
+              maxTicksLimit: 6
+            }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { autoSkip: false, color: "#334155" }
+          }
+        }
+      }
+    });
+  }
+
+  const TABLE_COLUMNS = [
+    { key: "name", label: "Менеджер", align: "left" },
+    { key: "plan", label: "План", align: "right" },
+    { key: "fact", label: "Факт", align: "right" },
+    { key: "planPct", label: "% плана", align: "right" },
+    { key: "orders", label: "Заказы", align: "right" },
+    { key: "clients", label: "Клиенты", align: "right" },
+    { key: "avgCheck", label: "Ср. чек", align: "right" },
+    { key: "avgDiscount", label: "Ср. скидка", align: "right" },
+    { key: "unpaidPct", label: "Неоплата", align: "right" },
+    { key: "cancelPct", label: "Отмены", align: "right" },
+    { key: "hours", label: "Часы", align: "right" },
+    { key: "minPerOrder", label: "Мин/заказ", align: "right" }
+  ];
+
+  function sortRows(items) {
+    const key = state.sortKey;
+    const direction = state.sortDir === "asc" ? 1 : -1;
+    return [...items].sort((left, right) => {
+      const a = left[key];
+      const b = right[key];
+      if (a == null && b == null) return 0;
+      if (a == null) return 1;
+      if (b == null) return -1;
+      if (typeof a === "string") return a.localeCompare(b, "ru") * direction;
+      return (a - b) * direction;
+    });
+  }
+
+  function renderTable(agg) {
+    const thead = document.getElementById("manager-thead");
+    thead.innerHTML = `<tr>${TABLE_COLUMNS.map((column) => {
+      const sorted = state.sortKey === column.key;
+      const ariaSort = sorted ? (state.sortDir === "asc" ? "ascending" : "descending") : "none";
+      const mark = sorted ? (state.sortDir === "asc" ? "▲" : "▼") : "↕";
+      return `<th scope="col" data-key="${column.key}" tabindex="0" class="${column.align === "right" ? "num" : ""} ${sorted ? "sorted" : ""}" aria-sort="${ariaSort}" title="Сортировать по «${column.label}»">${column.label}<span class="sort-mark">${mark}</span></th>`;
+    }).join("")}</tr>`;
+
+    thead.querySelectorAll("th").forEach((header) => {
+      const handler = () => {
+        const key = header.dataset.key;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+        } else {
+          state.sortKey = key;
+          state.sortDir = key === "name" ? "asc" : "desc";
+        }
+        if (lastAgg) renderTable(lastAgg);
+      };
+      header.addEventListener("click", handler);
+      header.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handler();
+        }
+      });
+    });
+
+    const rows = sortRows(agg.managers);
+    const tbody = document.getElementById("manager-tbody");
+    tbody.innerHTML = rows.map((manager) => {
+      const cells = TABLE_COLUMNS.map((column) => {
+        let value = "";
+        let className = column.align === "right" ? "num" : "";
+        switch (column.key) {
+          case "name":
+            value = `<span class="mgr-name">${escapeHtml(manager.name)}</span><span class="mgr-id">${escapeHtml(manager.id)}</span>`;
+            break;
+          case "plan":
+            value = fmtMoneyFull(manager.plan);
+            break;
+          case "fact":
+            value = fmtMoneyFull(manager.fact);
+            break;
+          case "planPct":
+            value = fmtPct(manager.planPct);
+            if (manager.planPct != null) className += manager.planPct >= 100 ? " good" : " bad";
+            break;
+          case "orders":
+            value = nf0.format(manager.orders);
+            break;
+          case "clients":
+            value = nf0.format(manager.clients);
+            break;
+          case "avgCheck":
+            value = fmtMoneyFull(manager.avgCheck);
+            break;
+          case "avgDiscount":
+            value = fmtPct(manager.avgDiscount);
+            if (manager.avgDiscount >= 3) className += " warn";
+            break;
+          case "unpaidPct":
+            value = fmtPct(manager.unpaidPct);
+            if (manager.unpaidPct >= 20) className += " warn";
+            break;
+          case "cancelPct":
+            value = fmtPct(manager.cancelPct);
+            if (manager.cancelPct >= 10) className += " warn";
+            break;
+          case "hours":
+            value = nf0.format(manager.hours);
+            break;
+          case "minPerOrder":
+            value = nf0.format(manager.minPerOrder);
+            break;
+          default:
+            value = "";
+        }
+        return `<td class="${className}">${value}</td>`;
+      }).join("");
+      return `<tr data-manager="${escapeHtml(manager.id)}" tabindex="0" class="${state.manager === manager.id ? "selected" : ""}" title="Фильтровать дашборд по ${escapeHtml(manager.name)}">${cells}</tr>`;
+    }).join("");
+
+    tbody.querySelectorAll("tr[data-manager]").forEach((row) => {
+      const handler = () => {
+        const id = row.dataset.manager;
+        setManager(id === state.manager ? "all" : id);
+      };
+      row.addEventListener("click", handler);
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handler();
+        }
+      });
+    });
+
+    const totals = agg.totals;
+    const totalValues = [
+      "<strong>Итого</strong>",
+      fmtMoneyFull(totals.plan),
+      fmtMoneyFull(totals.fact),
+      totals.planPct == null
+        ? "н/д"
+        : `<span class="${totals.planPct >= 100 ? "good" : "bad"}">${fmtPct(totals.planPct)}</span>`,
+      nf0.format(totals.orders),
+      nf0.format(totals.clients),
+      fmtMoneyFull(totals.avgCheck),
+      fmtPct(totals.avgDiscount),
+      fmtPct(totals.unpaidPct),
+      fmtPct(totals.cancelPct),
+      nf0.format(totals.hours),
+      nf0.format(totals.minPerOrder)
+    ];
+    document.getElementById("manager-tfoot").innerHTML = `<tr>${TABLE_COLUMNS.map((column, index) => `<td class="${column.align === "right" ? "num" : ""}">${totalValues[index]}</td>`).join("")}</tr>`;
+  }
+
+  function fillSelect(select, options) {
+    if (!select) return;
+    select.innerHTML = options.map((option) => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`).join("");
+  }
+
+  function fillSelects() {
+    fillSelect(document.getElementById("f-period"), periodOptions);
+    fillSelect(document.getElementById("f-manager"), [
+      { value: "all", label: "Все менеджеры" },
+      ...dims.managers.map(([id, name]) => ({ value: id, label: `${name} · ${id}` }))
+    ]);
+  }
+
+  function syncControls() {
+    const period = document.getElementById("f-period");
+    if (period) period.value = state.period;
+    const manager = document.getElementById("f-manager");
+    if (manager) manager.value = state.manager;
+  }
+
+  function readHash() {
+    let params;
+    try {
+      params = new URLSearchParams(location.hash.slice(1));
+    } catch (error) {
+      return;
+    }
+
+    const period = params.get("period");
+    if (period && periodOptions.some((option) => option.value === period)) {
+      state.period = period;
+    }
+
+    const manager = params.get("manager");
+    if (manager && (manager === "all" || managerIndex.has(manager))) {
+      state.manager = manager;
+    }
+  }
+
+  function syncHash() {
+    const params = new URLSearchParams();
+    params.set("period", state.period);
+    if (state.manager !== "all") params.set("manager", state.manager);
+    const next = `#${params.toString()}`;
+    if (location.hash !== next) {
+      try {
+        history.replaceState(null, "", next);
+      } catch (error) {
+        // file:// в некоторых браузерах запрещает replaceState — это не критично.
+      }
+    }
+  }
+
+  function setManager(id) {
+    state.manager = id;
+    const select = document.getElementById("f-manager");
+    if (select) select.value = id;
+    render();
+  }
+
+  function resetFilters() {
+    state.period = defaultPeriod;
+    state.manager = "all";
+    syncControls();
+    render();
+  }
+
+  function exportFilename(extension) {
+    return `otdel-prodazh_${DATA_MAX.replace(/-/g, "")}.${extension}`;
+  }
+
+  function csvCell(value) {
+    const text = value == null ? "" : String(value).replace(".", ",");
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+
+  function downloadBlob(content, mime, filename) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function getExportRows(agg) {
+    const headers = [
+      "Менеджер", "ID", "План, ₽", "Факт, ₽", "% плана", "Заказы", "Клиенты",
+      "Средний чек, ₽", "Средняя скидка, %", "Неоплата, %", "Отмены, %",
+      "Часы", "Минут на заказ"
+    ];
+    const rows = sortRows(agg.managers).map((manager) => [
+      manager.name,
+      manager.id,
+      manager.plan,
+      manager.fact,
+      manager.planPct == null ? "" : Number(manager.planPct.toFixed(1)),
+      manager.orders,
+      manager.clients,
+      manager.avgCheck == null ? "" : Math.round(manager.avgCheck),
+      Number(manager.avgDiscount.toFixed(1)),
+      Number(manager.unpaidPct.toFixed(1)),
+      Number(manager.cancelPct.toFixed(1)),
+      Math.round(manager.hours),
+      Math.round(manager.minPerOrder)
+    ]);
+
+    const totals = agg.totals;
+    rows.push([
+      "Итого",
+      "",
+      totals.plan,
+      totals.fact,
+      totals.planPct == null ? "" : Number(totals.planPct.toFixed(1)),
+      totals.orders,
+      totals.clients,
+      totals.avgCheck == null ? "" : Math.round(totals.avgCheck),
+      Number(totals.avgDiscount.toFixed(1)),
+      Number(totals.unpaidPct.toFixed(1)),
+      Number(totals.cancelPct.toFixed(1)),
+      Math.round(totals.hours),
+      Math.round(totals.minPerOrder)
+    ]);
+
+    return { headers, rows };
+  }
+
+  function exportCsv(agg) {
+    const { headers, rows } = getExportRows(agg);
+    const text = [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
+    downloadBlob(`\ufeff${text}`, "text/csv;charset=utf-8", exportFilename("csv"));
+  }
+
+  function exportXlsx(agg) {
+    if (!window.XLSX) {
+      showError("Библиотека Excel не загрузилась.");
+      return;
+    }
+    const { headers, rows } = getExportRows(agg);
+    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    worksheet["!cols"] = headers.map((_, index) => ({ wch: index === 0 ? 24 : 16 }));
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Менеджеры");
+
+    const managerName = state.manager === "all"
+      ? "Все"
+      : (dims.managers.find(([id]) => id === state.manager)?.[1] || state.manager);
+    const parameters = [
+      ["Параметр", "Значение"],
+      ["Дата актуальности", fmtDate(DATA_MAX)],
+      ["Период", periodRange(state.period).label],
+      ["Менеджер", managerName],
+      ["Источник", meta.source]
+    ];
+    const parametersSheet = XLSX.utils.aoa_to_sheet(parameters);
+    parametersSheet["!cols"] = [{ wch: 24 }, { wch: 48 }];
+    XLSX.utils.book_append_sheet(workbook, parametersSheet, "Параметры");
+
+    XLSX.writeFile(workbook, exportFilename("xlsx"));
+  }
+
+  function exposeDebug(agg) {
+    const params = new URLSearchParams(location.search);
+    if (params.get("debug") !== "1") return;
+
+    let pre = document.getElementById("debug");
+    if (!pre) {
+      pre = document.createElement("pre");
+      pre.id = "debug";
+      pre.hidden = true;
+      document.body.appendChild(pre);
+    }
+    pre.textContent = JSON.stringify({
+      state: { ...state },
+      kpi: agg.kpi,
+      totals: agg.totals,
+      managers: agg.managers,
+      monthly: agg.monthly
+    }, null, 2);
+  }
+
+  function render() {
+    try {
+      const range = periodRange(state.period);
+      const currentOrders = filterOrders(range);
+      const planRows = filterPlans(range);
+      const agg = aggregate(currentOrders, planRows, state.manager, range);
+
+      lastAgg = agg;
+      renderMeta(range);
+      renderKpis(agg);
+      renderMonthly(agg);
+      renderManagers(agg);
+      renderTable(agg);
+      syncControls();
+      syncHash();
+      exposeDebug(agg);
+    } catch (error) {
+      console.error(error);
+      showError(error.message || String(error));
+    }
+  }
+
+  function bindEvents() {
+    document.getElementById("f-period").addEventListener("change", (event) => {
+      state.period = event.target.value;
+      render();
+    });
+    document.getElementById("f-manager").addEventListener("change", (event) => {
+      state.manager = event.target.value;
+      render();
+    });
+    document.getElementById("reset-filters").addEventListener("click", resetFilters);
+
+    document.getElementById("export-csv").addEventListener("click", () => {
+      if (lastAgg) exportCsv(lastAgg);
+    });
+    document.getElementById("export-xlsx").addEventListener("click", () => {
+      if (lastAgg) exportXlsx(lastAgg);
+    });
+
+    window.addEventListener("hashchange", () => {
+      readHash();
+      syncControls();
+      render();
+    });
+
+    window.addEventListener("error", (event) => {
+      showError(event.message || "Неизвестная ошибка");
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason;
+      showError(reason && reason.message ? reason.message : String(reason));
+    });
+  }
+
+  function init() {
+    fillSelects();
+    readHash();
+    syncControls();
+    setupChartDefaults();
+    bindEvents();
+    render();
+  }
+
+  init();
+})();
+</script>
+
+</body>
+</html>
