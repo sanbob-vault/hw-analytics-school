@@ -25,8 +25,8 @@ jobs:
 
       - name: Prepare website
         run: |
-          mkdir -p public
-          cp 12-dashboards/dest/dashboards.html public/dashboard
+          mkdir -p public/dashboard
+          cp 12-dashboards/dest/dashboards.html public/dashboard/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
